@@ -23,6 +23,7 @@ public class RuneSession
 		int crafts;
 		long activeMillis;
 		double essenceRunes;
+		long extractCoins;
 	}
 
 	private final Map<Integer, Integer> runesCrafted = new LinkedHashMap<>();
@@ -34,6 +35,7 @@ public class RuneSession
 	private int blocksImbued;
 	private int crafts;
 	private double essenceRunes;        // expected blood essence charges used (for profit)
+	private long extractCoins;          // coins paid for the runic extracts used (for profit)
 
 	public void setIdleTimeoutMillis(long idleTimeoutMillis)
 	{
@@ -139,13 +141,24 @@ public class RuneSession
 		return total;
 	}
 
+	/**
+	 * Per hour. Kept within the int range: right after the start (a big XP drop after 0.6 s)
+	 * the real number can be bigger than an int, which used to wrap around to nonsense.
+	 */
 	public static int perHour(long amount, long elapsedMillis)
+	{
+		long v = perHourLong(amount, elapsedMillis);
+		return (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, v));
+	}
+
+	/** Per hour for big numbers (GP): no int limit. */
+	public static long perHourLong(long amount, long elapsedMillis)
 	{
 		if (elapsedMillis <= 0)
 		{
 			return 0;
 		}
-		return (int) (amount * 3_600_000L / elapsedMillis);
+		return (long) (amount * 3_600_000.0 / elapsedMillis);
 	}
 
 	public int getRunes(int itemId)
@@ -196,6 +209,19 @@ public class RuneSession
 		return essenceRunes;
 	}
 
+	public void addExtractCoins(long coins)
+	{
+		if (coins > 0)
+		{
+			extractCoins += coins;
+		}
+	}
+
+	public long getExtractCoins()
+	{
+		return extractCoins;
+	}
+
 	public void reset()
 	{
 		runesCrafted.clear();
@@ -206,6 +232,7 @@ public class RuneSession
 		blocksImbued = 0;
 		crafts = 0;
 		essenceRunes = 0;
+		extractCoins = 0;
 	}
 
 	/** Snapshot for saving. */
@@ -217,6 +244,7 @@ public class RuneSession
 		s.blocks = blocksImbued;
 		s.crafts = crafts;
 		s.essenceRunes = essenceRunes;
+		s.extractCoins = extractCoins;
 		s.activeMillis = elapsedMillis(now, idleTimeoutMillis);
 		return s;
 	}
@@ -237,6 +265,7 @@ public class RuneSession
 		blocksImbued = s.blocks;
 		crafts = s.crafts;
 		essenceRunes = Math.max(0, s.essenceRunes);
+		extractCoins = Math.max(0, s.extractCoins);
 		bankedMillis = Math.max(0, s.activeMillis);
 	}
 }

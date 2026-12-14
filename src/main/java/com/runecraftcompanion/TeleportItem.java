@@ -13,12 +13,19 @@ public enum TeleportItem
 	ARDOUGNE_CLOAK("Ardougne cloak", "ardougne cloak"),
 	RING_OF_DUELING("Ring of dueling", "ring of dueling"),
 	RING_OF_WEALTH("Ring of wealth", "ring of wealth"),
-	AMULET_OF_GLORY("Amulet of glory", "amulet of glory"),
+	AMULET_OF_GLORY("Amulet of glory", "amulet of glory", "amulet of eternal glory"),
 	DRAKANS_MEDALLION("Drakan's medallion", "drakan's medallion"),
 	ECTOPHIAL("Ectophial", "ectophial"),
 	XERICS_TALISMAN("Xeric's talisman", "xeric's talisman"),
 	BOOK_OF_THE_DEAD("Book of the dead", "book of the dead"),
-	KHAREDSTS_MEMOIRS("Kharedst's memoirs", "kharedst's memoirs");
+	KHAREDSTS_MEMOIRS("Kharedst's memoirs", "kharedst's memoirs"),
+	// more teleports the OSRS Wiki uses for runecrafting
+	RING_OF_THE_ELEMENTS("Ring of the elements", "ring of the elements"),   // the four elemental altars
+	MYTHICAL_CAPE("Mythical cape", "mythical cape"),                        // Myths' Guild: the wrath altar
+	PENDANT_OF_ATES("Pendant of ates", "pendant of ates"),                  // Varlamore
+	AMULET_OF_THE_EYE("Amulet of the eye", "amulet of the eye"),            // Temple of the Eye (GOTR)
+	NECKLACE_OF_PASSAGE("Necklace of passage", "necklace of passage"),      // Wizards' Tower
+	SKILLS_NECKLACE("Skills necklace", "skills necklace");                  // Crafting Guild bank
 
 	private final String label;
 	private final String[] names;

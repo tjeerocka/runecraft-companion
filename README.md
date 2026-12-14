@@ -41,8 +41,9 @@ Sections can be folded; the plugin remembers which.
 ## Highlights (setting group "Teleport highlights")
 
 All helpers below (highlights, the line and arrow) only start once you gain
-Runecraft XP at an altar (lamps, books and quest rewards elsewhere are ignored), and stop again after 10 minutes without any. Log in wearing full Raiments of the Eye and
-a lantern with an essence pouch in your inventory, and they start right away (off again after 5 minutes
+Runecraft XP at an altar (Craft-rune, Bind, Venerate, the Shrine of Ralos) or inside Guardians of the Rift
+(lamps, books and quest rewards elsewhere are ignored), and stop again after 10 minutes without any. Log in wearing full Raiments of the Eye and
+a lit lantern (worn or in your inventory) with an essence pouch in your inventory, and they start right away (off again after 5 minutes
 without Runecraft XP). The overlay box only shows after Runecraft XP at an altar; counting and the panel always run.
 
 - **Teleports**: the bank teleport (when you are done at the altar) and the altar teleport (when you are
@@ -54,7 +55,8 @@ without Runecraft XP). The overlay box only shows after Runecraft XP at an altar
     The cave back the wrong way is never highlighted.
   - **Blood - Zeah**: runestone, the 69 / 52 shortcut, dark altar, chisel + dark block, blood altar
     (bind, chisel all, bind again), the 73 climb back. Boosted Agility counts for the shortcuts.
-- **Bank**: the bank chests / bankers and the essence you used last, until inventory and pouches are full.
+- **Bank**: the bank chests / booths / bankers, the essence you used last and the pouch to fill next,
+  until inventory and pouches are full.
 - **Altar**: the pouch to empty next.
 
 The plugin never hides or swaps menu options (RuneLite / Jagex rules). Want Empty as the pouch
@@ -65,13 +67,16 @@ left-click? Set it yourself with RuneLite's Menu Entry Swapper (shift + right-cl
 - **Route debug**: a box with your position, the route or Zeah state and what happened last, labels above
   the route objects and the object ID + spot in the right-click menu.
 - **Record path**: record a walk (pick what you record in "Recording"); the file goes to
-  `.runelite/runecraft-companion/paths`, its corners can be built in so the line follows the real way.
+  `.runelite/plugin-data/runecraft-companion/paths`, its corners can be built in so the line follows the real way.
 
 ## How counting works
 
 Runes count when they land in your inventory on a tick where you also got Runecraft XP,
 so all bonuses are already included and bank withdrawals never count.
 The elite Kourend diary bonus only counts at the Arceuus blood altar (dark essence fragments used).
+Runes from runic extracts (Scar essence mine) are a flat extra: they are left out of the bonus runes and the
+blood essence charges, and their coin cost is taken off the profit. The abyssal lantern works worn or in your
+inventory. A worn redwood lantern or a Runecraft / max cape stops pouch wear, so no repair warning then.
 
 | Bonus (OSRS Wiki) | | Runes |
 |---|---|---|
@@ -81,9 +86,19 @@ The elite Kourend diary bonus only counts at the Arceuus blood altar (dark essen
 | Blood essence (active) | +50% | blood |
 | Elite Kourend & Kebos diary | +10% | blood (Arceuus) |
 
-Data is saved per account in `.runelite/runecraft-companion/<account>.json`.
+Data is saved per account in `.runelite/plugin-data/runecraft-companion/<account>.json` (RuneLite moves the
+old `.runelite/runecraft-companion` folder there once). Saving happens off the game thread.
 
 ## Build and run
 
 Needs Java 11 or newer. Open the folder in IntelliJ IDEA and run the **Runecraft Companion** run configuration
 (or `src/test/java/com/runecraftcompanion/RunecraftCompanionPluginTest.java`). RuneLite starts with the plugin loaded.
+
+## Code
+
+The plugin class only connects game events to the parts: `CraftCounter` (counting, trips, history),
+`PlayerItems` (inventory and gear), `Pouches`, `SceneTracker` (objects around you), `ZeahGuide`,
+`RouteGuide` (teleports, highlights, line, arrow), `RepairDialog`, `PathRecorder`, `PanelDataBuilder`,
+`Warnings` and `SidebarButton`. Overlays only draw what was worked out once per game tick.
+
+Tests: `LogicTest`, `CraftCounterTest` and `StressTest` (long sessions, random events, save file under load).

@@ -30,6 +30,10 @@ class PathOverlay extends Overlay
 	private final Client client;
 	private final RunecraftCompanionPlugin plugin;
 	private final RunecraftCompanionConfig config;
+	// the last line worked out, and for which tiles
+	private List<int[]> line;
+	private WorldPoint lineAt;
+	private WorldPoint lineTarget;
 
 	@Inject
 	PathOverlay(Client client, RunecraftCompanionPlugin plugin, RunecraftCompanionConfig config)
@@ -57,19 +61,31 @@ class PathOverlay extends Overlay
 			drawLine(g, plugin.recordedWalk(), TRAIL, null);
 		}
 
-		WorldPoint target = plugin.nextTargetPoint();
+		WorldPoint target = plugin.getRoute().nextTarget();
 		if (target == null || target.getPlane() != at.getPlane())
 		{
 			return null;
 		}
 		if (config.routeLine())
 		{
+			drawLine(g, lineFrom(at, target), LINE, target);
+		}
+		return null;
+	}
+
+	/** The tiles of the line; worked out again only when you or the target moved (not every frame). */
+	private List<int[]> lineFrom(WorldPoint at, WorldPoint target)
+	{
+		if (!at.equals(lineAt) || !target.equals(lineTarget))
+		{
 			List<int[]> pts = CompanionPaths.line(at.getX(), at.getY(), at.getPlane(),
 				target.getX(), target.getY(), target.getPlane());
 			pts.add(0, new int[]{at.getX(), at.getY(), at.getPlane()});
-			drawLine(g, pts, LINE, target);
+			line = pts;
+			lineAt = at;
+			lineTarget = target;
 		}
-		return null;
+		return line;
 	}
 
 	/** A line through these tiles (centre of each tile), with a dot at the end. */
@@ -111,7 +127,7 @@ class PathOverlay extends Overlay
 
 	private net.runelite.api.Point toCanvas(int x, int y, int plane)
 	{
-		LocalPoint lp = LocalPoint.fromWorld(client, new WorldPoint(x, y, plane));
+		LocalPoint lp = LocalPoint.fromWorld(client.getTopLevelWorldView(), new WorldPoint(x, y, plane));
 		return lp == null ? null : Perspective.localToCanvas(client, lp, plane);
 	}
 }

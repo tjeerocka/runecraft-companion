@@ -46,12 +46,13 @@ class CompanionOverlay extends OverlayPanel
 		{
 			return null;   // nothing to show until you gain Runecraft XP this login
 		}
-		RuneSession s = plugin.getSession();
-		RuneTotals t = plugin.getTotals();
+		CraftCounter counter = plugin.getCounter();
+		RuneSession s = counter.getSession();
+		RuneTotals t = counter.getTotals();
 		long now = System.currentTimeMillis();
-		long timeout = plugin.idleTimeoutMillis();
+		long timeout = counter.getIdleTimeoutMillis();
 
-		boolean paused = plugin.isPaused();
+		boolean paused = counter.isPaused();
 		if ((!s.isStarted() && t.getRunes().isEmpty()) || (s.isIdle(now, timeout) && !paused))
 		{
 			return null;
@@ -65,7 +66,7 @@ class CompanionOverlay extends OverlayPanel
 			linesTick = tick;
 			linesPaused = paused;
 			lines.clear();
-			buildLines(s, t, s.elapsedMillis(now, timeout));
+			buildLines(counter, s, t, s.elapsedMillis(now, timeout));
 		}
 
 		panelComponent.getChildren().add(TitleComponent.builder()
@@ -83,11 +84,10 @@ class CompanionOverlay extends OverlayPanel
 		return super.render(graphics);
 	}
 
-	private void buildLines(RuneSession s, RuneTotals t, long elapsed)
+	private void buildLines(CraftCounter counter, RuneSession s, RuneTotals t, long elapsed)
 	{
-
 		// Count = own counter (own reset). Per hour = rate session (Reset per hour).
-		if (plugin.isZmiMode())
+		if (counter.isZmiMode())
 		{
 			// ZMI: many rune types, the full list is in the side panel
 			int all = 0;
@@ -139,7 +139,7 @@ class CompanionOverlay extends OverlayPanel
 		line("RC xp / hr", rate(s.getXpGained(), elapsed), Color.WHITE);
 
 		// only at Zeah (blood / soul altar there, or the Dark Altar)
-		if (s.getBlocksImbued() > 0 && plugin.isAtZeah())
+		if (s.getBlocksImbued() > 0 && counter.isAtZeah())
 		{
 			line("Blocks imbued", fmt(s.getBlocksImbued()), Color.WHITE);
 		}
@@ -150,16 +150,16 @@ class CompanionOverlay extends OverlayPanel
 			// worked out once per tick by the plugin (GE prices)
 			PanelData d = plugin.getLastData();
 			line("GP / hr", elapsed <= 0 ? "-" : GpFormat.shortGp(d.gpPerHour), Color.YELLOW);
-			if (d.essenceUsed > 0)
+			if (d.hasCosts)
 			{
-				// GP minus the blood essence used
+				// GP minus the blood essence and runic extracts used
 				line("Profit / hr", elapsed <= 0 ? "-" : GpFormat.shortGp(d.profitPerHour), Color.YELLOW);
 			}
 		}
 
 		if (config.showBonuses())
 		{
-			int total = BonusCalculator.totalPercent(plugin.currentBonuses());
+			int total = BonusCalculator.totalPercent(counter.currentBonuses(plugin.getGear()));
 			line("Bonus multiplier", GpFormat.multiplier(total), BONUS);
 			line("Bonus runes", GpFormat.shortRate(t.getBonusRunes()), BONUS);
 		}

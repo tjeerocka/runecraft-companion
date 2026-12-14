@@ -3,11 +3,11 @@ package com.runecraftcompanion;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.runelite.api.gameval.ItemID;
 
 /**
- * Item IDs used by the plugin. Numbers come from the OSRS Wiki.
- * Plain numbers are used on purpose, so the plugin does not break when
- * RuneLite renames its ItemID constants.
+ * Item IDs the plugin counts, from RuneLite's gameval constants (the hub guide asks for these
+ * instead of plain numbers).
  */
 public final class RuneIds
 {
@@ -15,17 +15,20 @@ public final class RuneIds
 	{
 	}
 
-	public static final int BLOOD_RUNE = 565;
-	public static final int SOUL_RUNE = 566;
+	public static final int BLOOD_RUNE = ItemID.BLOODRUNE;
+	public static final int SOUL_RUNE = ItemID.SOULRUNE;
 
-	// Essence used at Arceuus
-	public static final int DENSE_ESSENCE_BLOCK = 13445;
-	public static final int DARK_ESSENCE_BLOCK = 13446;
-	public static final int DARK_ESSENCE_FRAGMENTS = 7938;
-	public static final int RUNE_ESSENCE = 1436;
-	public static final int PURE_ESSENCE = 7936;
-	public static final int DAEYALT_ESSENCE = 24704;
-	public static final int GUARDIAN_ESSENCE = 26879;   // Guardians of the Rift
+	// Essence. Dark essence fragments are one stackable item (the game calls it "big blank rune").
+	public static final int DENSE_ESSENCE_BLOCK = ItemID.ARCEUUS_ESSENCE_BLOCK;
+	public static final int DARK_ESSENCE_BLOCK = ItemID.ARCEUUS_ESSENCE_BLOCK_DARK;
+	public static final int DARK_ESSENCE_FRAGMENTS = ItemID.BIGBLANKRUNE;
+	public static final int RUNE_ESSENCE = ItemID.BLANKRUNE;
+	public static final int PURE_ESSENCE = ItemID.BLANKRUNE_HIGH;
+	public static final int DAEYALT_ESSENCE = ItemID.BLANKRUNE_DAEYALT;
+	public static final int GUARDIAN_ESSENCE = ItemID.GOTR_GUARDIAN_ESSENCE;   // Guardians of the Rift
+
+	/** Essence you take from the bank (highlighted in the bank). */
+	static final int[] BANK_ESSENCE = {PURE_ESSENCE, RUNE_ESSENCE, DAEYALT_ESSENCE};
 
 	/** Essence that is used up at an altar. None left = end of a trip. */
 	public static boolean isTripEssence(int itemId)
@@ -36,18 +39,10 @@ public final class RuneIds
 			|| itemId == GUARDIAN_ESSENCE;
 	}
 
-	// Blood essence (wiki: inactive 26390, active 26392)
-	public static final int BLOOD_ESSENCE = 26390;
-	public static final int BLOOD_ESSENCE_ACTIVE = 26392;
+	public static final int BLOOD_ESSENCE = ItemID.BLOOD_ESSENCE_INACTIVE;
+	public static final int BLOOD_ESSENCE_ACTIVE = ItemID.BLOOD_ESSENCE_ACTIVE;
 
-	// Abyssal lantern variants (wiki item IDs)
-	public static final int LANTERN_WILLOW = 26838;
-	public static final int LANTERN_BLISTERWOOD = 26844;
-	public static final int LANTERN_MAGIC = 26846;
-	public static final int LANTERN_REDWOOD = 26848;
-
-	// Varbit: elite Kourend & Kebos diary done (RuneLite Varbits.DIARY_KOUREND_ELITE)
-	public static final int VARBIT_DIARY_KOUREND_ELITE = 7928;
+	public static final int CHISEL = ItemID.CHISEL;
 
 	/** All rune types the plugin counts, in display order. */
 	public static final Map<Integer, String> RUNES;
@@ -57,32 +52,39 @@ public final class RuneIds
 		Map<Integer, String> m = new LinkedHashMap<>();
 		m.put(BLOOD_RUNE, "Blood");
 		m.put(SOUL_RUNE, "Soul");
-		m.put(560, "Death");
-		m.put(563, "Law");
-		m.put(561, "Nature");
-		m.put(9075, "Astral");
-		m.put(562, "Chaos");
-		m.put(564, "Cosmic");
-		m.put(21880, "Wrath");
-		m.put(559, "Body");
-		m.put(558, "Mind");
-		m.put(556, "Air");
-		m.put(555, "Water");
-		m.put(557, "Earth");
-		m.put(554, "Fire");
-		m.put(4695, "Mist");
-		m.put(4696, "Dust");
-		m.put(4698, "Mud");
-		m.put(4697, "Smoke");
-		m.put(4694, "Steam");
-		m.put(4699, "Lava");
-		m.put(28929, "Sunfire");   // Shrine of Ralos (Varlamore)
-		m.put(30843, "Aether");    // Cosmic altar with soul runes and aether catalysts
+		m.put(ItemID.DEATHRUNE, "Death");
+		m.put(ItemID.LAWRUNE, "Law");
+		m.put(ItemID.NATURERUNE, "Nature");
+		m.put(ItemID.ASTRALRUNE, "Astral");
+		m.put(ItemID.CHAOSRUNE, "Chaos");
+		m.put(ItemID.COSMICRUNE, "Cosmic");
+		m.put(ItemID.WRATHRUNE, "Wrath");
+		m.put(ItemID.BODYRUNE, "Body");
+		m.put(ItemID.MINDRUNE, "Mind");
+		m.put(ItemID.AIRRUNE, "Air");
+		m.put(ItemID.WATERRUNE, "Water");
+		m.put(ItemID.EARTHRUNE, "Earth");
+		m.put(ItemID.FIRERUNE, "Fire");
+		m.put(ItemID.MISTRUNE, "Mist");
+		m.put(ItemID.DUSTRUNE, "Dust");
+		m.put(ItemID.MUDRUNE, "Mud");
+		m.put(ItemID.SMOKERUNE, "Smoke");
+		m.put(ItemID.STEAMRUNE, "Steam");
+		m.put(ItemID.LAVARUNE, "Lava");
+		m.put(ItemID.SUNFIRERUNE, "Sunfire");   // Shrine of Ralos (Varlamore)
+		m.put(ItemID.AETHERRUNE, "Aether");     // Cosmic altar with soul runes and aether catalysts
 		RUNES = Collections.unmodifiableMap(m);
 	}
 
 	public static boolean isRune(int itemId)
 	{
 		return RUNES.containsKey(itemId);
+	}
+
+	/** Combination runes: made at the air, water, earth or fire altar. */
+	static boolean isCombinationRune(int itemId)
+	{
+		return itemId == ItemID.MISTRUNE || itemId == ItemID.DUSTRUNE || itemId == ItemID.MUDRUNE
+			|| itemId == ItemID.SMOKERUNE || itemId == ItemID.STEAMRUNE || itemId == ItemID.LAVARUNE;
 	}
 }

@@ -12,7 +12,8 @@ public final class GpFormat
 
 	public static String shortGp(long gp)
 	{
-		long abs = Math.abs(gp);
+		// (Long.MIN_VALUE has no positive twin: keep it one above)
+		long abs = Math.abs(Math.max(gp, -Long.MAX_VALUE));
 		String sign = gp < 0 ? "-" : "";
 		if (abs >= 1_000_000_000L)
 		{
@@ -43,7 +44,7 @@ public final class GpFormat
 	 */
 	public static String shortRate(long value)
 	{
-		long abs = Math.abs(value);
+		long abs = Math.abs(Math.max(value, -Long.MAX_VALUE));
 		String sign = value < 0 ? "-" : "";
 		if (abs >= 1_000_000L)
 		{

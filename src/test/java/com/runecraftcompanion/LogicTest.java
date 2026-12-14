@@ -96,8 +96,8 @@ public class LogicTest
 	@Test
 	public void storageWritesAndReadsPerAccount() throws Exception
 	{
-		java.io.File base = java.nio.file.Files.createTempDirectory("rc-companion-test").toFile();
-		CompanionStorage st = new CompanionStorage(base);
+		java.nio.file.Path base = java.nio.file.Files.createTempDirectory("rc-companion-test");
+		CompanionStorage st = new CompanionStorage(net.runelite.client.util.Filepath.Unchecked.getRooted(base));
 		assertEquals(null, st.read(123L));                 // no file yet
 		st.write(123L, "{\"a\":1}");
 		st.write(123L, "{\"a\":2}");                       // replaces, does not add
@@ -105,8 +105,8 @@ public class LogicTest
 		st.write(456L, "{\"b\":1}");                       // other account, own file
 		assertEquals("{\"a\":2}", st.read(123L));
 		assertEquals("{\"b\":1}", st.read(456L));
-		assertTrue(new java.io.File(base, CompanionStorage.FOLDER + "/123.json").exists());
-		assertFalse(new java.io.File(base, CompanionStorage.FOLDER + "/123.json.tmp").exists());
+		assertTrue(java.nio.file.Files.exists(base.resolve("123.json")));
+		assertFalse(java.nio.file.Files.exists(base.resolve("123.json.tmp")));
 	}
 
 	@Test
@@ -272,7 +272,7 @@ public class LogicTest
 
 		assertEquals(240_000, log.get("2026-10-27").getActiveMillis());
 		assertEquals(240_000, log.get("2026-10-28").getActiveMillis());
-		assertEquals("2026-10-28", log.bestDate());
+		assertEquals("2026-10-28", log.bestDate(0));
 		assertEquals(1000, log.get("2026-10-28").getRunes());
 		assertEquals(900, log.get("2026-10-28").runesOf(RuneIds.BLOOD_RUNE));
 		assertEquals(1400, log.total().getRunes());
@@ -290,10 +290,10 @@ public class LogicTest
 
 		DayLog copy = new DayLog();
 		copy.load(log.save());
-		assertEquals("2026-10-28", copy.bestDate());
+		assertEquals("2026-10-28", copy.bestDate(0));
 		assertEquals(1400, copy.total().getRunes());
 		assertEquals(0, new DayLog().total().getRunes());
-		assertEquals(null, new DayLog().bestDate());
+		assertEquals(null, new DayLog().bestDate(0));
 	}
 
 	@Test
@@ -604,13 +604,13 @@ public class LogicTest
 	@Test
 	public void tripsPerPlace()
 	{
-		assertEquals("Blood - Zeah", TripLocations.placeOf(RuneIds.BLOOD_RUNE, 1, true, false, 6715));
-		assertEquals("Blood - Mory", TripLocations.placeOf(RuneIds.BLOOD_RUNE, 1, false, false, 12875));
-		assertEquals("Lava - Fire altar", TripLocations.placeOf(4699, 1, false, false, 10315));
-		assertEquals("Lava - Earth altar", TripLocations.placeOf(4699, 1, false, false, 10571));
-		assertEquals("Nature", TripLocations.placeOf(561, 1, false, false, 1));
-		assertEquals("Fire - GOTR", TripLocations.placeOf(554, 1, false, true, 14484));
-		assertEquals("ZMI (Ourania)", TripLocations.placeOf(554, 4, false, false, 1));
+		assertEquals("Blood - Zeah", TripLocations.placeOf(RuneIds.BLOOD_RUNE, false, true, false, 6715));
+		assertEquals("Blood - Mory", TripLocations.placeOf(RuneIds.BLOOD_RUNE, false, false, false, 12875));
+		assertEquals("Lava - Fire altar", TripLocations.placeOf(4699, false, false, false, 10315));
+		assertEquals("Lava - Earth altar", TripLocations.placeOf(4699, false, false, false, 10571));
+		assertEquals("Nature", TripLocations.placeOf(561, false, false, false, 1));
+		assertEquals("Fire - GOTR", TripLocations.placeOf(554, false, false, true, 14484));
+		assertEquals("ZMI (Ourania)", TripLocations.placeOf(554, true, false, false, 1));
 
 		TripLocations p = new TripLocations();
 		p.onCraft("Blood - Mory");
@@ -728,10 +728,18 @@ public class LogicTest
 	@Test
 	public void essencePouchesAreKnown()
 	{
-		assertTrue(RunecraftCompanionPlugin.isPouch(5509));    // small
-		assertTrue(RunecraftCompanionPlugin.isPouch(5514));    // giant
-		assertTrue(RunecraftCompanionPlugin.isPouch(26786));   // colossal, decayed
-		assertFalse(RunecraftCompanionPlugin.isPouch(565));    // blood rune
+		PlayerItems items = new PlayerItems();
+		items.onInventory(new net.runelite.api.Item[]{
+			new net.runelite.api.Item(5509, 1),     // small
+			new net.runelite.api.Item(5514, 1),     // giant
+			new net.runelite.api.Item(26786, 1),    // colossal, decayed
+			new net.runelite.api.Item(565, 100)});  // blood rune
+		assertTrue(items.hasSmallPouch());
+		assertTrue(items.pouches().contains(PouchTracker.Pouch.GIANT));
+		assertTrue(items.pouches().contains(PouchTracker.Pouch.COLOSSAL));
+		assertTrue(items.isDecayed(PouchTracker.Pouch.COLOSSAL));
+		assertFalse(items.isDecayed(PouchTracker.Pouch.GIANT));
+		assertEquals(2, items.pouches().size());
 	}
 
 	@Test
@@ -748,38 +756,34 @@ public class LogicTest
 		assertEquals(3560, r.steps.get(4)[1]);
 		assertTrue(r.hidden.contains(43756));
 		assertTrue(r.hidden.contains(43757));
-		// a spot not known yet (-1) is filled in from the closest object with that ID
-		AltarRoute u = new AltarRoute("test", 0, false, 1, new int[]{9, -1, -1, 0});
-		assertEquals(3480, u.withSpots(id -> new int[]{3480, 9830, 0}).steps.get(0)[1]);
-		assertEquals(-1, u.steps.get(0)[1]);
 	}
 
 	/** dense, dark, fragments, full, go, near dark altar, near blood altar, agility (not from blood, nothing used) */
 	private static int zeah(int dense, int dark, int frags, boolean full, boolean go, boolean nearDark, boolean nearBlood, int agility)
 	{
-		return RunecraftCompanionPlugin.zeahStep(dense, dark, frags, full, go, false, false, nearDark, nearBlood, false, nearBlood, false, false, agility);
+		return ZeahGuide.step(dense, dark, frags, full, go, false, false, nearDark, nearBlood, false, nearBlood, false, false, agility);
 	}
 
 	@Test
 	public void zeahCycle()
 	{
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE, zeah(10, 0, 0, false, false, false, false, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_SHORTCUT, zeah(26, 0, 0, true, false, false, false, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_DARK_ALTAR, zeah(26, 0, 0, true, false, true, false, 99));
+		assertEquals(ZeahGuide.RUNESTONE, zeah(10, 0, 0, false, false, false, false, 99));
+		assertEquals(ZeahGuide.SHORTCUT, zeah(26, 0, 0, true, false, false, false, 99));
+		assertEquals(ZeahGuide.DARK_ALTAR, zeah(26, 0, 0, true, false, true, false, 99));
 		// first trip: chisel all dark blocks (also after passing 100 fragments)
 		assertEquals(0, zeah(0, 26, 0, true, false, true, false, 99));
 		assertEquals(0, zeah(0, 5, 150, false, false, false, false, 99));
 		// all chiselled, back to the runestone over the 69 climb (or already next to the runestone)
-		assertEquals(RunecraftCompanionPlugin.ZEAH_SHORTCUT, zeah(0, 0, 200, false, false, false, false, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE,
-			RunecraftCompanionPlugin.zeahStep(0, 0, 200, false, false, false, false, false, false, true, false, false, false, 99));
+		assertEquals(ZeahGuide.SHORTCUT, zeah(0, 0, 200, false, false, false, false, 99));
+		assertEquals(ZeahGuide.RUNESTONE,
+			ZeahGuide.step(0, 0, 200, false, false, false, false, false, false, true, false, false, false, 99));
 		// second trip: dark blocks + 100 fragments: to the blood altar, bind
-		assertEquals(RunecraftCompanionPlugin.ZEAH_BLOOD_ALTAR, zeah(0, 26, 200, true, true, true, false, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_BLOOD_ALTAR, zeah(0, 26, 200, true, true, false, true, 99));
+		assertEquals(ZeahGuide.BLOOD_ALTAR, zeah(0, 26, 200, true, true, true, false, 99));
+		assertEquals(ZeahGuide.BLOOD_ALTAR, zeah(0, 26, 200, true, true, false, true, 99));
 		// fragments used: chisel, bind again, then climb back
 		assertEquals(0, zeah(0, 26, 0, false, true, false, true, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_BLOOD_ALTAR, zeah(0, 0, 180, false, false, false, true, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_CLIMB_ROCKS, zeah(0, 0, 0, false, false, false, true, 99));
+		assertEquals(ZeahGuide.BLOOD_ALTAR, zeah(0, 0, 180, false, false, false, true, 99));
+		assertEquals(ZeahGuide.CLIMB_ROCKS, zeah(0, 0, 0, false, false, false, true, 99));
 	}
 
 	@Test
@@ -787,54 +791,54 @@ public class LogicTest
 	{
 		// dense, dark, frags, full, go, capped, bound, near dark, near blood, near stone, from blood, used x2, agility
 		// fragments full with dark blocks left: mine more dense blocks first
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE, RunecraftCompanionPlugin.zeahStep(0, 5, 108, false, true, true, false, true, false, false, false, false, false, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE, RunecraftCompanionPlugin.zeahStep(10, 5, 108, false, true, true, false, false, false, true, false, false, false, 99));
+		assertEquals(ZeahGuide.RUNESTONE, ZeahGuide.step(0, 5, 108, false, true, true, false, true, false, false, false, false, false, 99));
+		assertEquals(ZeahGuide.RUNESTONE, ZeahGuide.step(10, 5, 108, false, true, true, false, false, false, true, false, false, false, 99));
 		// full of dense blocks: to the dark altar
-		assertEquals(RunecraftCompanionPlugin.ZEAH_SHORTCUT, RunecraftCompanionPlugin.zeahStep(21, 5, 108, true, true, true, false, false, false, true, false, false, false, 99));
+		assertEquals(ZeahGuide.SHORTCUT, ZeahGuide.step(21, 5, 108, true, true, true, false, false, false, true, false, false, false, 99));
 		// venerated: dark blocks + fragments to the blood altar
-		assertEquals(RunecraftCompanionPlugin.ZEAH_BLOOD_ALTAR, RunecraftCompanionPlugin.zeahStep(0, 26, 108, true, true, true, false, true, false, false, false, false, false, 99));
+		assertEquals(ZeahGuide.BLOOD_ALTAR, ZeahGuide.step(0, 26, 108, true, true, true, false, true, false, false, false, false, false, 99));
 	}
 
 	@Test
 	public void zeahBindThenChiselAllThenBind()
 	{
 		// at the blood altar: bind first
-		assertEquals(RunecraftCompanionPlugin.ZEAH_BLOOD_ALTAR, RunecraftCompanionPlugin.zeahStep(0, 26, 1, true, true, false, false, false, true, false, true, false, false, 99));
+		assertEquals(ZeahGuide.BLOOD_ALTAR, ZeahGuide.step(0, 26, 1, true, true, false, false, false, true, false, true, false, false, 99));
 		// bound: chisel, also with a few fragments made already (not the altar yet)
-		assertEquals(0, RunecraftCompanionPlugin.zeahStep(0, 25, 1, false, true, false, true, false, true, false, true, false, false, 99));
+		assertEquals(0, ZeahGuide.step(0, 25, 1, false, true, false, true, false, true, false, true, false, false, 99));
 		// all chiselled: bind again
-		assertEquals(RunecraftCompanionPlugin.ZEAH_BLOOD_ALTAR, RunecraftCompanionPlugin.zeahStep(0, 0, 1, false, false, false, true, false, true, false, true, false, false, 99));
+		assertEquals(ZeahGuide.BLOOD_ALTAR, ZeahGuide.step(0, 0, 1, false, false, false, true, false, true, false, true, false, false, 99));
 	}
 
 	@Test
 	public void zeahEmptyInventoryMines()
 	{
 		// logged in with nothing, not next to a runestone you can chip: still the runestone
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE, zeah(0, 0, 0, false, false, false, false, 99));
+		assertEquals(ZeahGuide.RUNESTONE, zeah(0, 0, 0, false, false, false, false, 99));
 	}
 
 	@Test
 	public void zeahShortcutsByAgility()
 	{
 		// to the dark altar: 69 shortcut, 52 shortcut, or walk
-		assertEquals(RunecraftCompanionPlugin.ZEAH_SHORTCUT, zeah(26, 0, 0, true, false, false, false, 69));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_LOW_TO_ALTAR, zeah(26, 0, 0, true, false, false, false, 68));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_DARK_ALTAR, zeah(26, 0, 0, true, false, false, false, 51));
+		assertEquals(ZeahGuide.SHORTCUT, zeah(26, 0, 0, true, false, false, false, 69));
+		assertEquals(ZeahGuide.LOW_TO_ALTAR, zeah(26, 0, 0, true, false, false, false, 68));
+		assertEquals(ZeahGuide.DARK_ALTAR, zeah(26, 0, 0, true, false, false, false, 51));
 		// back from the blood altar: 73 climb, or walk
-		assertEquals(RunecraftCompanionPlugin.ZEAH_CLIMB_ROCKS, zeah(0, 0, 0, false, false, false, true, 73));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE, zeah(0, 0, 0, false, false, false, true, 72));
+		assertEquals(ZeahGuide.CLIMB_ROCKS, zeah(0, 0, 0, false, false, false, true, 73));
+		assertEquals(ZeahGuide.RUNESTONE, zeah(0, 0, 0, false, false, false, true, 72));
 		// back from the dark altar (first trip): 69 climb, 52 shortcut, or walk
-		assertEquals(RunecraftCompanionPlugin.ZEAH_SHORTCUT, zeah(0, 0, 150, false, false, false, false, 69));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_LOW_TO_STONE, zeah(0, 0, 150, false, false, false, false, 68));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE, zeah(0, 0, 150, false, false, false, false, 51));
+		assertEquals(ZeahGuide.SHORTCUT, zeah(0, 0, 150, false, false, false, false, 69));
+		assertEquals(ZeahGuide.LOW_TO_STONE, zeah(0, 0, 150, false, false, false, false, 68));
+		assertEquals(ZeahGuide.RUNESTONE, zeah(0, 0, 150, false, false, false, false, 51));
 		// shortcut used: on to the dark altar / the runestone
-		assertEquals(RunecraftCompanionPlugin.ZEAH_DARK_ALTAR,
-			RunecraftCompanionPlugin.zeahStep(26, 0, 0, true, false, false, false, false, false, false, false, true, false, 99));
-		assertEquals(RunecraftCompanionPlugin.ZEAH_RUNESTONE,
-			RunecraftCompanionPlugin.zeahStep(0, 0, 0, false, false, false, false, false, false, false, true, false, true, 99));
+		assertEquals(ZeahGuide.DARK_ALTAR,
+			ZeahGuide.step(26, 0, 0, true, false, false, false, false, false, false, false, true, false, 99));
+		assertEquals(ZeahGuide.RUNESTONE,
+			ZeahGuide.step(0, 0, 0, false, false, false, false, false, false, false, true, false, true, 99));
 		// on the way back, away from the altar, not used yet: still the shortcut
-		assertEquals(RunecraftCompanionPlugin.ZEAH_CLIMB_ROCKS,
-			RunecraftCompanionPlugin.zeahStep(0, 0, 0, false, false, false, false, false, false, false, true, false, false, 99));
+		assertEquals(ZeahGuide.CLIMB_ROCKS,
+			ZeahGuide.step(0, 0, 0, false, false, false, false, false, false, false, true, false, false, 99));
 	}
 
 	@Test
@@ -845,11 +849,11 @@ public class LogicTest
 		{
 			inv[i] = new net.runelite.api.Item(RuneIds.DARK_ESSENCE_BLOCK, 1);
 		}
-		inv[25] = new net.runelite.api.Item(RunecraftCompanionPlugin.CHISEL, 1);      // slot 26: bottom row, 2nd
+		inv[25] = new net.runelite.api.Item(RuneIds.CHISEL, 1);      // slot 26: bottom row, 2nd
 		inv[26] = new net.runelite.api.Item(RuneIds.DARK_ESSENCE_FRAGMENTS, 500);
-		assertEquals(24, RunecraftCompanionPlugin.closestToChisel(inv));               // the block left of it
+		assertEquals(24, PlayerItems.closestToChisel(inv));               // the block left of it
 		inv[24] = null;
-		assertEquals(21, RunecraftCompanionPlugin.closestToChisel(inv));               // then the one above
+		assertEquals(21, PlayerItems.closestToChisel(inv));               // then the one above
 	}
 
 	@Test
@@ -942,18 +946,6 @@ public class LogicTest
 		assertEquals(75_000, all.getFastestMillis());
 		assertEquals((75_000 + 600_000) / 2, all.getAvgMillis());
 		assertEquals(600_000, all.getLastMillis());
-	}
-
-	@Test
-	public void oldDataFolderIsMovedOnce() throws Exception
-	{
-		java.io.File base = java.nio.file.Files.createTempDirectory("rc-companion-move").toFile();
-		java.io.File old = new java.io.File(base, "aorc");
-		assertTrue(old.mkdirs());
-		java.nio.file.Files.write(new java.io.File(old, "42.json").toPath(), "{}".getBytes());
-		CompanionStorage st = new CompanionStorage(base);
-		assertEquals("{}", st.read(42));                 // the saved data is still there
-		assertFalse(old.exists());                        // and the old folder is gone
 	}
 
 	@Test

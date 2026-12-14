@@ -189,7 +189,7 @@ public interface RunecraftCompanionConfig extends Config
 	@ConfigItem(
 		keyName = "warnLantern",
 		name = "No blisterwood lantern",
-		description = "Warn when you imbue at the Dark Altar without the blisterwood lantern lit",
+		description = "Warn when you imbue at the Dark Altar without a lit blisterwood lantern (worn or in your inventory)",
 		section = warnSection,
 		position = 31
 	)
@@ -241,7 +241,7 @@ public interface RunecraftCompanionConfig extends Config
 		description = "The boot on the run orb flashes yellow at 30% run energy, red with a message next to it at 20%, "
 			+ "and RESTORE STAMINA ASAP! above you at 10% (while you runecraft)",
 		section = warnSection,
-		position = 36
+		position = 37
 	)
 	default boolean warnEnergy()
 	{
@@ -252,7 +252,8 @@ public interface RunecraftCompanionConfig extends Config
 		keyName = "warnPouch",
 		name = "Essence pouch needs repair",
 		description = "Warn when an essence pouch has 3 durability left (3/12: fills before it decays, read from the game). The pouch is highlighted in your inventory "
-			+ "and Astral Contact in your spellbook, until the Dark Mage repairs it.",
+			+ "and Astral Contact in your spellbook, until the Dark Mage repairs it. No warning while your pouches cannot wear out "
+			+ "(a lit redwood lantern worn, or a Runecraft or max cape).",
 		section = warnSection,
 		position = 35
 	)
@@ -324,8 +325,8 @@ public interface RunecraftCompanionConfig extends Config
 		keyName = "highlightRoute",
 		name = "Highlight route to the altar",
 		description = "Highlight the fairy ring, every cave on the way and the altar (built-in: Blood - Mory and the Blood - Zeah cycle, with the shortcuts for your Agility level). "
-			+ "While a cave is highlighted, the cave next to it that takes you back has no Enter option. Also highlights "
-			+ "the essence to take in the bank (the essence you used last)",
+			+ "Also highlights the bank, the essence to take in the bank (the essence you used last), "
+			+ "the pouch to fill in the bank and the pouch to empty at the altar",
 		section = teleportSection,
 		position = 44
 	)
@@ -339,7 +340,7 @@ public interface RunecraftCompanionConfig extends Config
 		name = "Arrow above the next step",
 		description = "The game's yellow arrow above the next thing to click on your route (also on the minimap)",
 		section = teleportSection,
-		position = 47
+		position = 45
 	)
 	default boolean routeHintArrow()
 	{
@@ -351,7 +352,7 @@ public interface RunecraftCompanionConfig extends Config
 		name = "Line to the next step",
 		description = "A line on the ground from you to the next thing to click (along recorded paths, not through walls)",
 		section = teleportSection,
-		position = 48
+		position = 46
 	)
 	default boolean routeLine()
 	{
@@ -374,7 +375,7 @@ public interface RunecraftCompanionConfig extends Config
 		description = "Show the route: a box with every step (object ID and spot), the object ID in the right-click menu "
 			+ "and a label above each route object (step number, passed / next)",
 		section = devSection,
-		position = 45
+		position = 91
 	)
 	default boolean routeDebug()
 	{
@@ -385,9 +386,9 @@ public interface RunecraftCompanionConfig extends Config
 		keyName = "recordPath",
 		name = "Record path",
 		description = "Turn on, walk the way, turn off: the tiles you walked are saved to a file in "
-			+ ".runelite/runecraft-companion/paths (the file name is shown in the chat)",
+			+ ".runelite/plugin-data/runecraft-companion/paths (the file name is shown in the chat)",
 		section = devSection,
-		position = 46
+		position = 92
 	)
 	default boolean recordPath()
 	{
@@ -399,7 +400,7 @@ public interface RunecraftCompanionConfig extends Config
 		name = "Recording",
 		description = "What you are recording (start and stop right next to the objects); it becomes the file name",
 		section = devSection,
-		position = 47
+		position = 93
 	)
 	default RecordPiece recordPiece()
 	{

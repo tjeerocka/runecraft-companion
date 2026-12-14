@@ -1,19 +1,23 @@
 package com.runecraftcompanion;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.io.Reader;
 import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import net.runelite.client.util.Filepath;
 
 /**
- * Saves Runecraft Companion data in its own file per account: .runelite/runecraft-companion/&lt;account&gt;.json
- * Written straight to disk (no RuneLite config sync), so nothing gets lost or overwritten.
+ * Saves Runecraft Companion data in its own file per account, in the plugin's data folder
+ * (.runelite/plugin-data/runecraft-companion/&lt;account&gt;.json). Written straight to disk (no
+ * RuneLite config sync), so nothing gets lost or overwritten. File access goes through RuneLite's
+ * Filepath (the Plugin Hub rule). Call read / write off the game thread.
  */
 public class CompanionStorage
 {
-	/** Everything we save for one account. */
+	/**
+	 * Everything we save for one account. The field names are the JSON names in the saved files:
+	 * never rename them without a migration.
+	 */
 	public static class Data
 	{
 		RuneSession.Saved session;
@@ -32,60 +36,53 @@ public class CompanionStorage
 		Integer goalStartXp;
 	}
 
-	private final File dir;
+	private final Filepath dir;
 
-	/** The data folder in .runelite. */
-	static final String FOLDER = "runecraft-companion";
-	/** The folder of the plugin's first name: moved to FOLDER once. */
-	private static final String OLD_FOLDER = "aorc";
-
-	public CompanionStorage(File baseDir)
+	/** @param dir the plugin's data folder */
+	public CompanionStorage(Filepath dir)
 	{
-		this.dir = new File(baseDir, FOLDER);
-		File old = new File(baseDir, OLD_FOLDER);
-		if (old.isDirectory() && !dir.exists())
-		{
-			// the plugin was renamed: keep all saved data
-			if (!old.renameTo(dir))
-			{
-				dir.mkdirs();
-			}
-		}
+		this.dir = dir;
 	}
 
-	File file(long accountHash)
+	Filepath file(long accountHash)
 	{
-		return new File(dir, accountHash + ".json");
+		return dir.joinSegment(accountHash + ".json");
 	}
 
 	/** null when there is no file yet. */
 	public String read(long accountHash) throws IOException
 	{
-		File f = file(accountHash);
+		Filepath f = file(accountHash);
 		if (!f.exists())
 		{
 			return null;
 		}
-		return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+		StringBuilder sb = new StringBuilder();
+		try (Reader r = f.openBufferedReader())
+		{
+			char[] buf = new char[8192];
+			for (int n; (n = r.read(buf)) > 0; )
+			{
+				sb.append(buf, 0, n);
+			}
+		}
+		return sb.toString();
 	}
 
 	/** Write to a temp file first, then replace, so a crash never leaves a broken file. */
 	public void write(long accountHash, String json) throws IOException
 	{
-		if (!dir.exists() && !dir.mkdirs())
-		{
-			throw new IOException("Cannot create " + dir);
-		}
-		File target = file(accountHash);
-		File tmp = new File(dir, accountHash + ".json.tmp");
-		Files.write(tmp.toPath(), json.getBytes(StandardCharsets.UTF_8));
+		dir.createDirectories();
+		Filepath target = file(accountHash);
+		Filepath tmp = dir.joinSegment(accountHash + ".json.tmp");
+		tmp.write(json);
 		try
 		{
-			Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			tmp.moveTo(target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 		}
 		catch (AtomicMoveNotSupportedException e)
 		{
-			Files.move(tmp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+			tmp.moveTo(target, StandardCopyOption.REPLACE_EXISTING);
 		}
 	}
 }

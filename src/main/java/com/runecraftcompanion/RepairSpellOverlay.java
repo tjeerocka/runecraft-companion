@@ -8,6 +8,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import javax.inject.Inject;
 import net.runelite.api.Client;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
@@ -19,13 +20,8 @@ import net.runelite.client.ui.overlay.OverlayPosition;
  */
 class RepairSpellOverlay extends Overlay
 {
-	/** Spellbook interface. */
-	private static final int SPELLBOOK = 218;
-
 	private final Client client;
 	private final RunecraftCompanionPlugin plugin;
-	private int spellChild = -1;   // found once, then reused
-	private int searchedTick = Integer.MIN_VALUE;   // not found: search again next tick only
 
 	@Inject
 	RepairSpellOverlay(Client client, RunecraftCompanionPlugin plugin)
@@ -64,33 +60,11 @@ class RepairSpellOverlay extends Overlay
 		return null;
 	}
 
-	/** The Astral Contact spell button (looked up by name, so it works on any spellbook layout). */
+	/** The Astral Contact spell button (was "NPC Contact"), or null. */
 	private Widget findSpell()
 	{
-		if (spellChild >= 0)
-		{
-			Widget w = client.getWidget(SPELLBOOK, spellChild);
-			if (isContactSpell(w))
-			{
-				return w;
-			}
-			spellChild = -1;
-		}
-		if (searchedTick == plugin.getTick())
-		{
-			return null;
-		}
-		searchedTick = plugin.getTick();
-		for (int i = 0; i < 250; i++)
-		{
-			Widget w = client.getWidget(SPELLBOOK, i);
-			if (isContactSpell(w))
-			{
-				spellChild = i;
-				return w;
-			}
-		}
-		return null;
+		Widget w = client.getWidget(InterfaceID.MagicSpellbook.NPC_CONTACT);
+		return isContactSpell(w) ? w : null;
 	}
 
 	private static boolean isContactSpell(Widget w)

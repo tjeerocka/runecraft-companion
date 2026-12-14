@@ -70,6 +70,7 @@ public final class PanelData
 
 	// Profit and blood essence
 	public double essenceUsed;
+	public boolean hasCosts;           // blood essence or runic extracts used: show profit too
 	public long profitPerHour;
 	public int essenceCharges = -1;   // -1 = no active essence / unknown
 	public boolean essenceEstimate;
@@ -85,9 +86,10 @@ public final class PanelData
 	public List<String> tripPlaces = new ArrayList<>();   // places with finished trips
 	public String currentPlace;       // place of the trip in progress (or your last place), null = unknown
 	public String tripPlace;          // place shown in Trips, null = all trips
-	public boolean showBlocks;
-	public List<String> pouchNames = new ArrayList<>();   // essence pouches you carry
-	public List<String> pouchUses = new ArrayList<>();    // "3/12": uses left / uses in total        // at Zeah: show "Blocks imbued"
+	public boolean showBlocks;         // at Zeah: show "Blocks imbued"
+	public List<String> pouchNames = new ArrayList<>();       // essence pouches you carry
+	public List<String> pouchUses = new ArrayList<>();        // "3/12": fills left / fills when repaired
+	public List<Boolean> pouchRepair = new ArrayList<>();     // that pouch needs a repair
 
 	// Goals
 	public int goalLevel;

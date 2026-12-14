@@ -12,6 +12,7 @@ import javax.inject.Inject;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.api.Point;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
@@ -196,7 +197,7 @@ class SpitOverlay extends Overlay
 			if (p < 0.92f)
 			{
 				String line = iron
-					? "WTF Runey?! I'm an ironman, you dum fåk!"
+					? "Runey?! I'm an ironman, you little menace!"
 					: "YUCK! I should have created an ironman instead!";
 				Point head = player.getCanvasTextLocation(g, line, player.getLogicalHeight() + 40);
 				if (head != null)
@@ -214,14 +215,14 @@ class SpitOverlay extends Overlay
 
 	private boolean isIron()
 	{
-		return AccountType.fromVarbit(client.getVarbitValue(AccountType.VARBIT)) != AccountType.MAIN;
+		return AccountType.fromVarbit(client.getVarbitValue(VarbitID.IRONMAN)) != AccountType.MAIN;
 	}
 
 	/** Runey (3D frames) facing left; leans forward when the drop leaves. Returns the spit start point. */
 	private java.awt.Point drawRuney(Graphics2D g, int x, int y, int size, boolean spitting)
 	{
 		int idx = RuneyFrames.SPIT_LEFT + (spitting ? 1 : 0);
-		BufferedImage[] frames = RuneyFrames.get(AccountType.fromVarbit(client.getVarbitValue(AccountType.VARBIT)));
+		BufferedImage[] frames = RuneyFrames.get(AccountType.fromVarbit(client.getVarbitValue(VarbitID.IRONMAN)));
 		float k = size / (float) RuneyFrames.SIZE;
 		if (frames != null)
 		{

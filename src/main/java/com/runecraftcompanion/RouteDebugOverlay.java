@@ -17,12 +17,14 @@ import net.runelite.client.ui.overlay.components.TitleComponent;
 class RouteDebugOverlay extends OverlayPanel
 {
 	private final RunecraftCompanionPlugin plugin;
+	private final RunecraftCompanionConfig config;
 
 	@Inject
-	RouteDebugOverlay(RunecraftCompanionPlugin plugin)
+	RouteDebugOverlay(RunecraftCompanionPlugin plugin, RunecraftCompanionConfig config)
 	{
 		super(plugin);
 		this.plugin = plugin;
+		this.config = config;
 		setPosition(OverlayPosition.TOP_LEFT);
 		setLayer(OverlayLayer.ABOVE_SCENE);
 	}
@@ -30,14 +32,14 @@ class RouteDebugOverlay extends OverlayPanel
 	@Override
 	public Dimension render(Graphics2D g)
 	{
-		if (!plugin.routeDebug())
+		if (!config.routeDebug())
 		{
 			return null;
 		}
 		// the box
 		panelComponent.getChildren().add(TitleComponent.builder().text("Route debug").color(Color.YELLOW).build());
 		panelComponent.setPreferredSize(new Dimension(330, 0));
-		for (String line : plugin.routeDebugLines())
+		for (String line : plugin.getRoute().debugLines())
 		{
 			panelComponent.getChildren().add(LineComponent.builder().left(line).build());
 		}

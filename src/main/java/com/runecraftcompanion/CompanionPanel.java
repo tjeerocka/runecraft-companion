@@ -488,7 +488,7 @@ class CompanionPanel extends PluginPanel
 
 		// Session
 		session.begin();
-		if (d.essenceUsed > 0)
+		if (d.hasCosts)
 		{
 			session.cell("Profit / hr", GpFormat.shortGp(d.profitPerHour), GOLD);
 		}
@@ -505,12 +505,12 @@ class CompanionPanel extends PluginPanel
 			session.cell("Blood essence", (d.essenceEstimate ? "~" : "") + fmt(d.essenceCharges),
 				d.essenceCharges <= 100 ? Color.ORANGE : BONUS);
 		}
-		// essence pouches: part used since the last repair (orange = repair soon)
+		// essence pouches: fills left before they decay (orange = repair soon)
 		for (int i = 0; i < d.pouchNames.size(); i++)
 		{
 			// "9/12 durability", orange "Repair! 3/12" at 3 left
 			String uses = d.pouchUses.get(i);
-			boolean repair = uses.startsWith("0/") || uses.startsWith("1/") || uses.startsWith("2/") || uses.startsWith("3/");
+			boolean repair = d.pouchRepair.get(i);
 			session.cell(d.pouchNames.get(i), repair ? "Repair! " + uses : uses + " durability",
 				repair ? Color.ORANGE : Color.LIGHT_GRAY);
 		}

@@ -17,6 +17,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.AsyncBufferedImage;
 
@@ -36,7 +37,8 @@ class BuddyPanel extends JPanel
 	private long pinnedUntil;
 
 	/** Partyhats (red, yellow, blue, green, purple, white): mains get a random one each client start. */
-	static final int[] PARTYHATS = {1038, 1040, 1042, 1044, 1046, 1048};
+	static final int[] PARTYHATS = {ItemID.RED_PARTYHAT, ItemID.YELLOW_PARTYHAT, ItemID.BLUE_PARTYHAT,
+		ItemID.GREEN_PARTYHAT, ItemID.PURPLE_PARTYHAT, ItemID.WHITE_PARTYHAT};
 
 	BuddyPanel(ItemManager itemManager)
 	{

@@ -24,7 +24,7 @@ class BankEssenceOverlay extends WidgetItemOverlay
 	@Override
 	public void renderItemOverlay(Graphics2D g, int itemId, WidgetItem item)
 	{
-		if (!plugin.isBankEssence(itemId))
+		if (!plugin.getRoute().isBankEssence(itemId))
 		{
 			return;
 		}

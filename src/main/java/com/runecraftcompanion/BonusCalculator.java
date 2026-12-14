@@ -3,14 +3,16 @@ package com.runecraftcompanion;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.runelite.api.gameval.ItemID;
 
 /**
  * Works out the expected extra runes from gear and unlocks.
  *
  * Wiki rules used:
  * - Raiments of the Eye: 1/2/3 pieces = +10/20/30%, full set (4) = +60%.
- * - Abyssal lantern: willow +5% all runes, magic +10% all runes,
+ * - Abyssal lantern (works worn or in the inventory): willow +5% all runes, magic +10% all runes,
  *   blisterwood +20% blood runes only, redwood also gives the willow effect (+5%).
+ *   The other logs only help inside Guardians of the Rift (no extra runes).
  * - Blood essence (active, in inventory): 50% chance of +1 blood rune per essence = +50% of base.
  * - Elite Kourend &amp; Kebos diary: +10% blood runes at the Arceuus blood altar.
  * - All bonuses add together and act on the base runes only (they do not stack on each other).
@@ -21,21 +23,36 @@ public final class BonusCalculator
 {
 	public enum Lantern
 	{
-		NONE(0, false, "None"),
-		WILLOW(5, false, "Willow"),
-		MAGIC(10, false, "Magic"),
-		REDWOOD(5, false, "Redwood"),
-		BLISTERWOOD(20, true, "Blisterwood");
+		NONE(0, false, "None", -1),
+		WILLOW(5, false, "Willow", ItemID.ABYSSAL_LANTERN_WILLOW),
+		MAGIC(10, false, "Magic", ItemID.ABYSSAL_LANTERN_MAGIC),
+		REDWOOD(5, false, "Redwood", ItemID.ABYSSAL_LANTERN_REDWOOD),
+		BLISTERWOOD(20, true, "Blisterwood", ItemID.ABYSSAL_LANTERN_BLISTERWOOD);
 
 		final int percent;
 		final boolean bloodOnly;
 		final String label;
+		final int itemId;
 
-		Lantern(int percent, boolean bloodOnly, String label)
+		Lantern(int percent, boolean bloodOnly, String label, int itemId)
 		{
 			this.percent = percent;
 			this.bloodOnly = bloodOnly;
 			this.label = label;
+			this.itemId = itemId;
+		}
+
+		/** The lit lantern with a rune bonus for this item, or NONE. */
+		static Lantern of(int itemId)
+		{
+			for (Lantern l : values())
+			{
+				if (l != NONE && l.itemId == itemId)
+				{
+					return l;
+				}
+			}
+			return NONE;
 		}
 	}
 

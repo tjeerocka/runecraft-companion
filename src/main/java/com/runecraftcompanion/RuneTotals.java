@@ -27,15 +27,25 @@ public class RuneTotals
 	/** One craft at an altar: amount = runes you really got, bonusPercent = bonus at that moment. */
 	public void addCraft(int itemId, int amount, int bonusPercent)
 	{
+		addCraft(itemId, amount, bonusPercent, 0);
+	}
+
+	/**
+	 * One craft with 'flatRunes' of the runes from runic extracts: those get no % bonus, so they
+	 * are left out when the bonus runes are worked out.
+	 */
+	public void addCraft(int itemId, int amount, int bonusPercent, int flatRunes)
+	{
 		if (amount <= 0)
 		{
 			return;
 		}
 		runes.merge(itemId, amount, Integer::sum);
+		int withBonus = Math.max(0, amount - Math.max(0, flatRunes));
 		if (bonusPercent > 0)
 		{
-			double base = amount / (1.0 + bonusPercent / 100.0);
-			bonusRunes += amount - base;
+			double base = withBonus / (1.0 + bonusPercent / 100.0);
+			bonusRunes += withBonus - base;
 		}
 	}
 

@@ -220,11 +220,6 @@ public class TripTracker
 		pendingEnd = -1;
 	}
 
-	public Saved save()
-	{
-		return save(System.currentTimeMillis());
-	}
-
 	public Saved save(long now)
 	{
 		Saved c = new Saved();
@@ -246,11 +241,6 @@ public class TripTracker
 			c.currentMillis = Math.max(0, (pausedAt >= 0 ? pausedAt : now) - pendingEnd);
 		}
 		return c;
-	}
-
-	public void load(Saved saved)
-	{
-		load(saved, System.currentTimeMillis());
 	}
 
 	/** Continue the trip in progress; the time the client was closed does not count. */

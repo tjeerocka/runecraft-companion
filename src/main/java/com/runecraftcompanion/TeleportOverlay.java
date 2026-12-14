@@ -10,14 +10,12 @@ import net.runelite.api.widgets.WidgetItem;
 import net.runelite.client.ui.overlay.WidgetItemOverlay;
 
 /**
- * Inventory and worn equipment: a box around the teleport to use next
- * (bank teleport after your last craft, altar teleport when you are full of essence).
+ * Inventory and worn equipment: a box around the teleport to use next (bank teleport after your
+ * last craft, altar teleport when you are full of essence), the chisel and dark block at Zeah, and
+ * a new blood essence to activate.
  */
 class TeleportOverlay extends WidgetItemOverlay
 {
-	static final Color BANK = RouteOverlay.ROUTE;         // cyan, like the rest of the route
-	static final Color ALTAR = RouteOverlay.ROUTE;        // cyan: teleport to the altar
-
 	private final RunecraftCompanionPlugin plugin;
 
 	@Inject
@@ -31,7 +29,7 @@ class TeleportOverlay extends WidgetItemOverlay
 	@Override
 	public void renderItemOverlay(Graphics2D g, int itemId, WidgetItem item)
 	{
-		Color c = plugin.teleportHighlight(itemId, item.getWidget() == null ? -1 : item.getWidget().getIndex());
+		Color c = plugin.getRoute().itemHighlight(itemId, item.getWidget() == null ? -1 : item.getWidget().getIndex());
 		Rectangle b = c == null ? null : item.getCanvasBounds();
 		if (b == null)
 		{

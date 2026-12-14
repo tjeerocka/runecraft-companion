@@ -187,14 +187,14 @@ public class TripLocations
 	/**
 	 * Name of the place of one craft.
 	 * @param runeId the rune crafted most in this craft
-	 * @param runeTypes how many rune types this craft gave (2+ = ZMI)
+	 * @param zmi the craft was at the Ourania altar (several rune types, or next to that altar)
 	 * @param arceuus dark essence fragments were used (Zeah blood / soul altar)
 	 * @param guardian guardian essence was used (Guardians of the Rift)
 	 * @param regionId map region of the player (for combination runes)
 	 */
-	public static String placeOf(int runeId, int runeTypes, boolean arceuus, boolean guardian, int regionId)
+	public static String placeOf(int runeId, boolean zmi, boolean arceuus, boolean guardian, int regionId)
 	{
-		if (runeTypes >= 2)
+		if (zmi)
 		{
 			return "ZMI (Ourania)";
 		}
@@ -207,25 +207,18 @@ public class TripLocations
 		{
 			return rune + " - GOTR";
 		}
-		switch (runeId)
+		if (runeId == RuneIds.BLOOD_RUNE)
 		{
-			case RuneIds.BLOOD_RUNE:
-				return arceuus ? "Blood - Zeah" : "Blood - Mory";
-			case RuneIds.SOUL_RUNE:
-				return "Soul - Zeah";
-			case 4695: // mist
-			case 4696: // dust
-			case 4698: // mud
-			case 4697: // smoke
-			case 4694: // steam
-			case 4699: // lava
-				return rune + " - " + elementalAltar(regionId);
-			default:
-				return rune;
+			return arceuus ? "Blood - Zeah" : "Blood - Mory";
 		}
+		if (runeId == RuneIds.SOUL_RUNE)
+		{
+			return "Soul - Zeah";
+		}
+		return RuneIds.isCombinationRune(runeId) ? rune + " - " + elementalAltar(regionId) : rune;
 	}
 
-	/** Combination runes are made at the air, water, earth or fire altar. */
+	/** Combination runes are made at the air, water, earth or fire altar (map regions of the altar rooms). */
 	static String elementalAltar(int regionId)
 	{
 		switch (regionId)

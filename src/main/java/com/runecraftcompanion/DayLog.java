@@ -50,11 +50,6 @@ public class DayLog
 			return runes;
 		}
 
-		public int getXp()
-		{
-			return xp;
-		}
-
 		public long getActiveMillis()
 		{
 			return activeMillis;
@@ -183,12 +178,6 @@ public class DayLog
 		return d != null ? d : new Day();
 	}
 
-	/** Date with the most runes crafted, or null if there is no history. */
-	public String bestDate()
-	{
-		return bestDate(0);
-	}
-
 	/** Date with the most runes of this type (0 = all runes), or null. */
 	public String bestDate(int itemId)
 	{
@@ -224,11 +213,6 @@ public class DayLog
 			}
 		}
 		return t;
-	}
-
-	public int dayCount()
-	{
-		return days.size();
 	}
 
 	public void clear()

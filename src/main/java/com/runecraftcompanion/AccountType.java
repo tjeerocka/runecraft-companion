@@ -1,6 +1,6 @@
 package com.runecraftcompanion;
 
-/** Account type from varbit 1777 (RuneLite Varbits.ACCOUNT_TYPE). */
+/** Account type, from the game's varbit (gameval VarbitID.IRONMAN). */
 public enum AccountType
 {
 	MAIN,
@@ -10,8 +10,6 @@ public enum AccountType
 	GROUP,
 	HARDCORE_GROUP,
 	UNRANKED_GROUP;
-
-	public static final int VARBIT = 1777;
 
 	public static AccountType fromVarbit(int value)
 	{
