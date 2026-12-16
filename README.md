@@ -14,6 +14,18 @@ aether runes), and guides your runs: the next object to click, teleports, pouche
 
 ## Side panel
 
+Setting **Panel layout** picks how the side panel looks (Runey stays under every layout):
+
+- **Overview** (new default): cards with everything on one scroll. The trip bar shows this trip against your average trip.
+- **Tabs**: a small top card, then one part at a time: Session, Trips, Goals or History (the open tab is remembered).
+- **Compact**: short rows in groups, like the XP tracker.
+- **Big numbers**: only runes per hour, the trip timer and the time to your goals, very big. Warnings show only when needed.
+- **Gauges**: rings for the level goal, the rune goal, the trip and the blood essence; one bar split per rune type.
+- **Game style**: brown boxes, orange titles, yellow labels and green-on-red bars, like the game.
+- **Classic**: the first panel, described below.
+
+Every layout shows the game's own rune icons (by item ID) and has the same buttons.
+
 - **Top card**: status (runecrafting / idle / paused), runes per hour of the rune you craft now, XP / GP / bonus
 - **Pause / Resume** (resumes by itself when you gain Runecraft XP)
 - **Session**: profit, all runes per hour, crafts, bonus runes, blood essence, essence pouch wear
@@ -26,7 +38,7 @@ aether runes), and guides your runs: the next object to click, teleports, pouche
 - **Reset ▾** menu and **Clear goal** (resets never touch goals or history)
 - **Runey**, the hype buddy (headband in your account type's colour)
 
-Sections can be folded; the plugin remembers which.
+Sections can be folded (Classic, and History in Overview); the plugin remembers which.
 
 ## Warnings
 
@@ -100,5 +112,9 @@ The plugin class only connects game events to the parts: `CraftCounter` (countin
 `PlayerItems` (inventory and gear), `Pouches`, `SceneTracker` (objects around you), `ZeahGuide`,
 `RouteGuide` (teleports, highlights, line, arrow), `RepairDialog`, `PathRecorder`, `PanelDataBuilder`,
 `Warnings` and `SidebarButton`. Overlays only draw what was worked out once per game tick.
+The side panel (`CompanionPanel`) shows one `PanelView` per layout (`OverviewView`, `TabsView`, `CompactView`,
+`BigNumbersView`, `GaugesView`, `GameView`, `ClassicView`). They share small parts in `Ui`, `RuneList`,
+`HistoryTable`, `TripChoice` and `HistoryChoice`, and only call the plugin through `PanelActions`.
 
-Tests: `LogicTest`, `CraftCounterTest` and `StressTest` (long sessions, random events, save file under load).
+Tests: `LogicTest`, `CraftCounterTest`, `StressTest` (long sessions, random events, save file under load) and
+`PanelViewTest` (every layout with every kind of numbers, the saved layout names, the dropdowns and tabs).

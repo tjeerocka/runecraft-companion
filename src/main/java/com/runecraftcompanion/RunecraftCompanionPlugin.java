@@ -53,6 +53,7 @@ import net.runelite.client.chat.ChatMessageManager;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ClientShutdown;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -464,6 +465,16 @@ public class RunecraftCompanionPlugin extends Plugin
 		refreshPanel();
 	}
 
+	/** A new panel layout shows at once, also when not logged in (no game ticks then). */
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (RunecraftCompanionConfig.GROUP.equals(event.getGroup()) && "panelLayout".equals(event.getKey()))
+		{
+			clientThread.invokeLater(this::refreshPanel);
+		}
+	}
+
 	// High priority: run before RuneLite writes its settings file on close
 	@Subscribe(priority = 1000)
 	public void onClientShutdown(ClientShutdown event)
@@ -724,8 +735,8 @@ public class RunecraftCompanionPlugin extends Plugin
 	/** New numbers for the overlay and the side panel. */
 	void refreshPanel()
 	{
-		String tripFilter = panel == null ? "" : panel.getTripFilter();
-		int historyFilter = panel == null ? 0 : panel.getHistoryFilter();
+		String tripFilter = panel == null ? "" : panel.tripFilter();
+		int historyFilter = panel == null ? 0 : panel.historyFilter();
 		lastData = panelData.build(counter, gear, items, pouches, tripFilter, historyFilter, System.currentTimeMillis());
 		if (panel != null)
 		{
@@ -783,15 +794,26 @@ public class RunecraftCompanionPlugin extends Plugin
 	}
 
 	/** Side panel sections: open (true) or folded, remembered in the RuneLite settings. */
-	boolean isSectionOpen(String key)
+	boolean isSectionOpen(String key, boolean byDefault)
 	{
 		String v = configManager.getConfiguration(RunecraftCompanionConfig.GROUP, "open." + key);
-		return v == null || Boolean.parseBoolean(v);
+		return v == null ? byDefault : Boolean.parseBoolean(v);
 	}
 
 	void setSectionOpen(String key, boolean open)
 	{
 		configManager.setConfiguration(RunecraftCompanionConfig.GROUP, "open." + key, open);
+	}
+
+	/** A choice the side panel remembers, like the open tab (null = never chosen). */
+	String getPanelChoice(String key)
+	{
+		return configManager.getConfiguration(RunecraftCompanionConfig.GROUP, "panel." + key);
+	}
+
+	void setPanelChoice(String key, String value)
+	{
+		configManager.setConfiguration(RunecraftCompanionConfig.GROUP, "panel." + key, value);
 	}
 
 	// ---------- for the overlays (all on the game thread) ----------

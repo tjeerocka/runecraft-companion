@@ -69,6 +69,8 @@ final class PanelDataBuilder
 			d.pouchNames.add(p.getName());
 			d.pouchUses.add(pouches.fillsLeft(p) + "/" + pouches.fullFills(p));
 			d.pouchRepair.add(pouches.needsRepair(p));
+			d.pouchLeft.add(pouches.fillsLeft(p));
+			d.pouchFull.add(pouches.fullFills(p));
 		}
 
 		addGoals(d, counter, elapsed);
@@ -85,6 +87,7 @@ final class PanelDataBuilder
 		addHistory(d, counter, historyFilter, now);
 		addTopCard(d, counter, elapsed, now);
 		d.showBuddy = config.showBuddy();
+		d.layout = config.panelLayout() == null ? PanelLayout.OVERVIEW : config.panelLayout();
 		d.accountType = AccountType.fromVarbit(client.getVarbitValue(VarbitID.IRONMAN));
 		return d;
 	}

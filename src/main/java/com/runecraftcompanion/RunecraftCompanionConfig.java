@@ -22,6 +22,20 @@ public interface RunecraftCompanionConfig extends Config
 	String mainSection = "main";
 
 	@ConfigItem(
+		keyName = "panelLayout",
+		name = "Panel layout",
+		description = "How the side panel looks. Overview: cards with everything. Tabs: one part at a time. "
+			+ "Compact: short rows. Big numbers: only the main numbers, very big. Gauges: rings that fill up. "
+			+ "Game style: the colours of the game. Classic: the first panel.",
+		section = mainSection,
+		position = 0
+	)
+	default PanelLayout panelLayout()
+	{
+		return PanelLayout.OVERVIEW;
+	}
+
+	@ConfigItem(
 		keyName = "showAllRunes",
 		name = "All rune types in overlay",
 		description = "Show every rune type in the overlay. The side panel always shows all rune types.",

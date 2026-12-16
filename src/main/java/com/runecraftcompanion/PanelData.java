@@ -26,6 +26,7 @@ public final class PanelData
 		}
 	}
 
+	public PanelLayout layout = PanelLayout.OVERVIEW;   // setting "Panel layout"
 	public boolean paused;
 	public boolean crafting;           // active now (not idle)
 
@@ -90,6 +91,8 @@ public final class PanelData
 	public List<String> pouchNames = new ArrayList<>();       // essence pouches you carry
 	public List<String> pouchUses = new ArrayList<>();        // "3/12": fills left / fills when repaired
 	public List<Boolean> pouchRepair = new ArrayList<>();     // that pouch needs a repair
+	public List<Integer> pouchLeft = new ArrayList<>();       // fills left
+	public List<Integer> pouchFull = new ArrayList<>();       // fills when repaired
 
 	// Goals
 	public int goalLevel;
@@ -148,6 +151,20 @@ public final class PanelData
 			}
 			return Integer.compare(b.count, a.count);
 		});
+	}
+
+	/** A clock: "1:02:03", or "4:12" under an hour. */
+	public static String formatClock(long millis)
+	{
+		long sec = Math.max(0, millis / 1000);
+		long h = sec / 3600;
+		long m = (sec % 3600) / 60;
+		long s = sec % 60;
+		if (h > 0)
+		{
+			return String.format("%d:%02d:%02d", h, m, s);
+		}
+		return String.format("%d:%02d", m, s);
 	}
 
 	/** "1h 05m" or "4m 12s". */
