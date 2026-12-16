@@ -685,6 +685,16 @@ public class LogicTest
 	}
 
 	@Test
+	public void teleportLabelsFitTheSettingsPanel()
+	{
+		// RuneLite makes the dropdown as wide as the longest label: too long pushes the setting name out
+		for (TeleportItem t : TeleportItem.values())
+		{
+			assertTrue(t.toString(), t.toString().length() <= "Ring of the elements".length());
+		}
+	}
+
+	@Test
 	public void moryRouteStepsMatchTheExactSpot()
 	{
 		AltarRoute r = AltarRoute.of(12875, 99);

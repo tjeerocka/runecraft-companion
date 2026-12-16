@@ -33,20 +33,21 @@ public enum TeleportItem
 	AMULET_OF_THE_EYE("Amulet of the eye", "amulet of the eye"),            // Temple of the Eye (GOTR)
 	NECKLACE_OF_PASSAGE("Necklace of passage", "necklace of passage"),      // Wizards' Tower
 	SKILLS_NECKLACE("Skills necklace", "skills necklace"),                  // Crafting Guild bank
-	// tablets and spells (the spell lights up in your spellbook)
-	HOUSE("House teleport (tab or spell)", "teleport to house"),            // your house: pool, jewellery box, portals
-	VARROCK("Varrock teleport (tab or spell)", "varrock teleport"),         // Varrock bank, earth altar
-	LUMBRIDGE("Lumbridge teleport (tab or spell)", "lumbridge teleport"),   // water altar
-	FALADOR("Falador teleport (tab or spell)", "falador teleport"),         // Falador bank, air and mind altars
-	CAMELOT("Camelot teleport (tab or spell)", "camelot teleport"),         // Seers' Village bank
-	ARDOUGNE("Ardougne teleport (tab or spell)", "ardougne teleport"),      // Ardougne bank
-	WEST_ARDOUGNE("West Ardougne teleport (tab or spell)", "west ardougne teleport"),   // death altar
-	KOUREND("Kourend Castle teleport (tab or spell)", "kourend castle teleport"),       // Zeah
-	CIVITAS("Civitas illa Fortis teleport (tab or spell)", "civitas illa fortis teleport"),   // Varlamore
-	ARCEUUS_LIBRARY("Arceuus Library teleport (tab or spell)", "arceuus library teleport"),   // Arceuus bank
-	MIND_ALTAR("Mind Altar teleport (tab or spell)", "mind altar teleport"),            // the mind altar
-	OURANIA("Ourania teleport (tab or spell)", "ourania teleport"),         // ZMI
-	MOONCLAN("Moonclan / Lunar Isle teleport (tab or spell)", "moonclan teleport", "lunar isle teleport"),   // astral altar
+	// tablets and spells (the spell lights up in your spellbook). Keep labels short: the settings
+	// dropdown is as wide as the longest one, and too wide pushes the setting name out of the panel
+	HOUSE("House teleport", "teleport to house"),            // your house: pool, jewellery box, portals
+	VARROCK("Varrock teleport", "varrock teleport"),         // Varrock bank, earth altar
+	LUMBRIDGE("Lumbridge teleport", "lumbridge teleport"),   // water altar
+	FALADOR("Falador teleport", "falador teleport"),         // Falador bank, air and mind altars
+	CAMELOT("Camelot teleport", "camelot teleport"),         // Seers' Village bank
+	ARDOUGNE("Ardougne teleport", "ardougne teleport"),      // Ardougne bank
+	WEST_ARDOUGNE("W. Ardougne teleport", "west ardougne teleport"),   // death altar
+	KOUREND("Kourend teleport", "kourend castle teleport"),       // Zeah
+	CIVITAS("Civitas teleport", "civitas illa fortis teleport"),   // Varlamore
+	ARCEUUS_LIBRARY("Arceuus Library", "arceuus library teleport"),   // Arceuus bank
+	MIND_ALTAR("Mind Altar teleport", "mind altar teleport"),            // the mind altar
+	OURANIA("Ourania teleport", "ourania teleport"),         // ZMI
+	MOONCLAN("Moonclan teleport", "moonclan teleport", "lunar isle teleport"),   // astral altar
 	BURNING_AMULET("Burning amulet", "burning amulet");                     // chaos altar (Chaos Temple)
 
 	private final String label;
