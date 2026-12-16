@@ -76,6 +76,9 @@ final class Ui
 		RUNE_TINTS.put(ItemID.WATERRUNE, new Color(80, 130, 230));
 		RUNE_TINTS.put(ItemID.EARTHRUNE, new Color(150, 100, 50));
 		RUNE_TINTS.put(ItemID.AIRRUNE, new Color(235, 235, 235));
+		RUNE_TINTS.put(ItemID.MINDRUNE, new Color(230, 130, 50));
+		RUNE_TINTS.put(ItemID.BODYRUNE, new Color(70, 100, 210));
+		RUNE_TINTS.put(ItemID.AETHERRUNE, new Color(90, 200, 210));
 	}
 
 	private Ui()

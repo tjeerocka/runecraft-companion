@@ -221,6 +221,8 @@ final class PanelDataBuilder
 		{
 			main = counter.getLastCraftedRune();
 		}
+		// Runey: the rune you crafted last this session (before your first craft: the top card's rune)
+		d.runeyRuneId = session.getRunesCrafted().isEmpty() ? Math.max(0, main) : counter.getLastCraftedRune();
 		if (main > 0)
 		{
 			d.mainRuneId = main;

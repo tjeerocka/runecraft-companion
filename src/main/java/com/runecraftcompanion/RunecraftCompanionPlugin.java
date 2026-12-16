@@ -901,7 +901,7 @@ public class RunecraftCompanionPlugin extends Plugin
 		{
 			panel.spitAcross(iron);
 		}
-		spitOverlay.spit(fromPanel);
+		spitOverlay.spit(fromPanel, lastData.runeyRuneId);
 	}
 
 	/** Mains: Runey spits on the character 1 minute after login, then every 30 minutes. */

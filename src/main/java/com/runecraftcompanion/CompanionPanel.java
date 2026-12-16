@@ -104,6 +104,7 @@ class CompanionPanel extends PluginPanel implements PanelActions
 		if (d.showBuddy)
 		{
 			buddy.setAccountType(d.accountType);
+			buddy.setRune(d.runeyRuneId);
 			buddy.setMessage(hype.message(d, System.currentTimeMillis()));
 		}
 	}

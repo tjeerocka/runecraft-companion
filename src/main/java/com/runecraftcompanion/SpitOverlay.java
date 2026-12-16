@@ -7,7 +7,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
-import java.awt.image.BufferedImage;
+import java.awt.geom.Point2D;
 import javax.inject.Inject;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
@@ -35,6 +35,8 @@ class SpitOverlay extends Overlay
 	private volatile long spitAt = -1;
 	// true: the drop comes from Runey in the side panel (enters at the right edge of the game view)
 	private volatile boolean fromPanel;
+	// the rune you craft: Runey floats on its element
+	private volatile int runeId;
 
 	@Inject
 	SpitOverlay(Client client)
@@ -45,7 +47,7 @@ class SpitOverlay extends Overlay
 	}
 
 	/** Start a spit (any thread). Ignored while one is still running. */
-	void spit(boolean fromSidePanel)
+	void spit(boolean fromSidePanel, int rune)
 	{
 		long now = System.currentTimeMillis();
 		if (spitAt > 0 && now - spitAt < TOTAL)
@@ -53,6 +55,7 @@ class SpitOverlay extends Overlay
 			return;
 		}
 		fromPanel = fromSidePanel;
+		runeId = rune;
 		spitAt = now;
 	}
 
@@ -102,7 +105,7 @@ class SpitOverlay extends Overlay
 		}
 		else
 		{
-			java.awt.Point m = drawRuney(g, runeyX, headY, size, t >= PEEK_MILLIS - 80 && t < PEEK_MILLIS + 200);
+			java.awt.Point m = drawRuney(g, runeyX, headY, size, t);
 			mouthX = m.x;
 			mouthY = m.y;
 		}
@@ -218,21 +221,18 @@ class SpitOverlay extends Overlay
 		return AccountType.fromVarbit(client.getVarbitValue(VarbitID.IRONMAN)) != AccountType.MAIN;
 	}
 
-	/** Runey (3D frames) facing left; leans forward when the drop leaves. Returns the spit start point. */
-	private java.awt.Point drawRuney(Graphics2D g, int x, int y, int size, boolean spitting)
+	/**
+	 * Runey spitting to the left: leans back while he slides in, snaps forward when the drop leaves.
+	 * Returns where the drop starts (his mouth).
+	 */
+	private java.awt.Point drawRuney(Graphics2D g, int x, int y, int size, long t)
 	{
-		int idx = RuneyFrames.SPIT_LEFT + (spitting ? 1 : 0);
-		BufferedImage[] frames = RuneyFrames.get(AccountType.fromVarbit(client.getVarbitValue(VarbitID.IRONMAN)));
-		float k = size / (float) RuneyFrames.SIZE;
-		if (frames != null)
-		{
-			Graphics2D gi = (Graphics2D) g.create();
-			gi.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-			gi.drawImage(frames[idx], x, y, size, size, null);
-			gi.dispose();
-		}
-		java.awt.Point n = RuneyFrames.nose(idx);
-		return new java.awt.Point(Math.round(x + n.x * k), Math.round(y + (n.y + 6) * k));
+		int spitT = t < PEEK_MILLIS - 80 ? 0 : t < PEEK_MILLIS + 200 ? 4 : t < PEEK_MILLIS + 500 ? 8 : 15;
+		AccountType type = AccountType.fromVarbit(client.getVarbitValue(VarbitID.IRONMAN));
+		int frame = (int) (System.currentTimeMillis() / 80);   // the same speed as in the side panel
+		Point2D mouth = RuneyPainter.paint(g, x, y, size / RuneyPainter.WIDTH, type, runeId,
+			RuneyPainter.Pose.SPIT_LEFT, frame, spitT, null, null);
+		return new java.awt.Point((int) Math.round(mouth.getX()), (int) Math.round(mouth.getY()));
 	}
 
 	private static void drawText(Graphics2D g, String text, int x, int y)

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Runey layers</title>
+<!-- The source art of Runey. render.js draws every <svg data-name> below to src/main/resources/.../runey/<name>.png
+     (1.5 pixels per unit; the side panel draws Runey 120 x 130 units big). Edit here, then render again. -->
+<style>body{margin:0;background:transparent}svg{display:block}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<radialGradient id="h5-stone" cx="40%" cy="30%" r="78%"><stop offset="0" stop-color="#F1EEE9"></stop><stop offset=".42" stop-color="#B9B5B0"></stop><stop offset=".8" stop-color="#7E7A76"></stop><stop offset="1" stop-color="#585451"></stop></radialGradient>
+<filter id="h5-grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4" result="n"></feTurbulence><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1" result="a"></feColorMatrix><feComposite in="a" in2="SourceAlpha" operator="in"></feComposite></filter>
+<linearGradient id="h5-bandshade" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="94" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".5"></stop><stop offset=".3" stop-color="#000" stop-opacity="0"></stop><stop offset=".62" stop-color="#FFF" stop-opacity=".18"></stop><stop offset="1" stop-color="#000" stop-opacity=".5"></stop></linearGradient>
+<radialGradient id="h5-drop" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#FF8A8A"></stop><stop offset=".4" stop-color="#E2262E"></stop><stop offset="1" stop-color="#7A0910"></stop></radialGradient>
+<linearGradient id="h5-lens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55606C"></stop><stop offset=".45" stop-color="#171A1F"></stop><stop offset="1" stop-color="#040506"></stop></linearGradient>
+<linearGradient id="h5-glove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFAEC"></stop><stop offset="1" stop-color="#CBB58A"></stop></linearGradient>
+<radialGradient id="h5-shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"></stop><stop offset="1" stop-color="#000" stop-opacity="0"></stop></radialGradient>
+<clipPath id="h5-clip"><circle cx="60" cy="62" r="34.4"></circle></clipPath>
+<radialGradient id="h5-eye" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".75" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#C9C3CB"></stop></radialGradient>
+<radialGradient id="h5-iris" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8A5A3C"></stop><stop offset=".6" stop-color="#4A2A18"></stop><stop offset="1" stop-color="#1E0F08"></stop></radialGradient>
+<radialGradient id="h5-blood" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FF6A64"></stop><stop offset=".45" stop-color="#D0202A"></stop><stop offset="1" stop-color="#6A0610"></stop></radialGradient>
+<radialGradient id="h5-lava" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#FFE08A"></stop><stop offset=".35" stop-color="#FF8A1E"></stop><stop offset=".75" stop-color="#E0380A"></stop><stop offset="1" stop-color="#7A1504"></stop></radialGradient>
+<linearGradient id="h5-fire1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0400A"></stop><stop offset="1" stop-color="#7A1504" stop-opacity=".1"></stop></linearGradient>
+<linearGradient id="h5-fire2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB02E"></stop><stop offset="1" stop-color="#FF5A00" stop-opacity=".25"></stop></linearGradient>
+<linearGradient id="h5-fire3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6C8"></stop><stop offset="1" stop-color="#FFD54A" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="h5-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC8FF"></stop><stop offset=".6" stop-color="#2A7BD6"></stop><stop offset="1" stop-color="#174A9A" stop-opacity=".3"></stop></linearGradient>
+<radialGradient id="h5-cloud" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".7" stop-color="#E4EBF2"></stop><stop offset="1" stop-color="#A9B6C4"></stop></radialGradient>
+<linearGradient id="h5-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE46E"></stop><stop offset="1" stop-color="#2E7D32"></stop></linearGradient>
+<linearGradient id="h5-soul1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B79BFF" stop-opacity=".9"></stop><stop offset="1" stop-color="#5A3AB0" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="h5-soul2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4EEFF"></stop><stop offset="1" stop-color="#C9B6FF" stop-opacity="0"></stop></linearGradient>
+<radialGradient id="h5-nebula" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#8E6BFF" stop-opacity=".9"></stop><stop offset=".55" stop-color="#3A2A8A" stop-opacity=".6"></stop><stop offset="1" stop-color="#1A1440" stop-opacity="0"></stop></radialGradient>
+<filter id="h5-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"></feGaussianBlur></filter>
+<filter id="h5-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.8"></feGaussianBlur></filter>
+<path id="h5-tongues" d="M28 68 C22 82 28 91 35 96 C31 103 33 111 40 116 C41.6 108 45.6 105 50 106.6 C50 114.6 54 121 60 127 C62 119 65.6 113 70 109.4 C74 113.4 78.4 115.4 82.6 115.6 C81.6 107.4 85 101.4 89.6 97 C95.4 89.6 97 79 92 68 C82 84 38 84 28 68 Z"></path>
+<path id="h5-tongues2" d="M33 72 C29 84 34 91 40 95 C37.6 101 39 107 43.6 111 C45 105 48.4 102.4 52.4 103.6 C53 110 56 115.4 60.2 120 C62 113.6 65 109 68.6 106 C72 108.6 75.6 110 79 110 C78 103.6 81 98.6 85 95 C90 89 91.6 81 88 72 C78 85 42 85 33 72 Z"></path>
+<path id="h5-tongues3" d="M42 80 C40.6 88 44 93 48.4 96.6 C47.4 100.6 48.6 104 51.6 106.6 C52.6 102.6 55 100.6 58 101.4 C58.6 105.6 60.2 109 62.6 112 C63.6 107.4 65.8 104.4 68.4 102.4 C71 103.6 73.4 104 75.6 103.6 C74.6 99 76.6 95.6 79.6 93 C82.4 89.4 83.2 85 81.4 80 C72 88 50 88 42 80 Z"></path>
+<path id="h5-onedrop" d="M0 -3.6 C1.6 -1.2 2.6 0 2.6 1.2 A2.6 2.6 0 0 1 -2.6 1.2 C-2.6 0 -1.6 -1.2 0 -3.6 Z"></path>
+<path id="h5-leafshape" d="M0 0 C3 -5 10 -6 14 0 C10 6 3 5 0 0 Z"></path>
+<path id="h5-star" d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z"></path>
+<linearGradient id="h5-smoke1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A7088" stop-opacity=".95"></stop><stop offset="1" stop-color="#3A3442" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="h5-smoke2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2B8D0"></stop><stop offset="1" stop-color="#6A6078" stop-opacity="0"></stop></linearGradient>
+<radialGradient id="h5-earth" cx="45%" cy="25%" r="85%"><stop offset="0" stop-color="#B8A48A"></stop><stop offset=".5" stop-color="#7E6A55"></stop><stop offset="1" stop-color="#3E3226"></stop></radialGradient>
+</defs></svg>
+<!-- stone -->
+<svg data-name="stone" width="180" height="195" viewBox="0 0 120 130">
+<circle cx="60" cy="62" r="34" fill="url(#h5-stone)"></circle>
+<circle cx="60" cy="62" r="34" fill="#000" filter="url(#h5-grain)" opacity=".5"></circle>
+<g clip-path="url(#h5-clip)">
+<g fill="#55514D" opacity=".55"><circle cx="44" cy="41" r=".9"></circle><circle cx="73" cy="38" r="1.1"></circle><circle cx="81" cy="49" r=".8"></circle><circle cx="35" cy="59" r="1"></circle><circle cx="31" cy="71" r=".8"></circle><circle cx="42" cy="81" r="1.2"></circle><circle cx="55" cy="89" r=".8"></circle><circle cx="71" cy="87" r="1"></circle><circle cx="85" cy="75" r=".9"></circle><circle cx="89" cy="62" r=".7"></circle><circle cx="38" cy="47" r=".6"></circle><circle cx="78" cy="81" r=".7"></circle><circle cx="47" cy="72" r=".6"></circle></g>
+<g fill="#F7F4EE" opacity=".5"><circle cx="46" cy="36" r=".6"></circle><circle cx="40" cy="53" r=".5"></circle><circle cx="34" cy="65" r=".45"></circle><circle cx="52" cy="78" r=".4"></circle></g>
+<path d="M79 76 q4 2 5.6 7.4 M35 54 q3.2 3 2 7.4 M68 89 q2 -2.6 5.4 -2.4" stroke="#4A4643" stroke-width=".8" fill="none" opacity=".6"></path>
+<path d="M86 78 A34 34 0 0 1 63 95.8" stroke="#C4D4EA" stroke-opacity=".45" stroke-width="1.8" fill="none"></path>
+</g>
+</svg>
+
+<!-- band -->
+<svg data-name="band" width="180" height="195" viewBox="0 0 120 130">
+<g clip-path="url(#h5-clip)">
+<path d="M14 26 Q60 44 106 26 L106 38 Q60 56 14 38 Z" fill="#9A9A9A"></path>
+<path d="M14 32 Q60 50 106 32" stroke="#000" stroke-opacity=".2" stroke-width="9.6" stroke-dasharray=".6 1.3" fill="none"></path>
+<path d="M14 26 Q60 44 106 26 L106 38 Q60 56 14 38 Z" fill="url(#h5-bandshade)"></path>
+</g>
+</svg>
+
+<!-- face -->
+<svg data-name="face" width="180" height="195" viewBox="0 0 120 130">
+<g clip-path="url(#h5-clip)">
+<path d="M14 41 Q60 59 106 41" stroke="#000" stroke-opacity=".28" stroke-width="3" fill="none"></path>
+<path d="M14 29 Q60 47 106 29 M14 35 Q60 53 106 35" stroke="#FFF" stroke-width="1.5" fill="none" opacity=".95"></path>
+<path d="M14 26.6 Q60 44.6 106 26.6" stroke="#FFF" stroke-opacity=".35" stroke-width=".8" fill="none"></path>
+</g>
+<ellipse cx="47" cy="35.5" rx="9" ry="4.6" fill="#FFF" opacity=".16" transform="rotate(-24 47 35.5)"></ellipse>
+<circle cx="60" cy="62" r="34" fill="none" stroke="#2F2C29" stroke-width="1.6"></circle>
+<ellipse cx="61.4" cy="76.6" rx="6.4" ry="1.8" fill="#000" opacity=".24"></ellipse>
+<path d="M60 55.6 C62.6 59.6 67.2 63.4 67.2 68.6 A7.2 7.2 0 0 1 52.8 68.6 C52.8 63.4 57.4 59.6 60 55.6 Z" fill="url(#h5-drop)" stroke="#5C0A0E" stroke-width=".9"></path>
+<ellipse cx="57.3" cy="64.6" rx="1.7" ry="3" fill="#FFF" opacity=".8" transform="rotate(22 57.3 64.6)"></ellipse><circle cx="63.4" cy="71" r=".9" fill="#FFF" opacity=".5"></circle>
+</svg>
+
+<!-- shades -->
+<svg data-name="shades" width="180" height="195" viewBox="0 0 120 130">
+<path d="M39 51.6 L30.6 49.4 M81 51.6 L89.4 49.4" stroke="#0E0E0E" stroke-width="1.8" stroke-linecap="round"></path>
+<g stroke="#050505" stroke-width="1.2"><path d="M39.4 50.6 H57.2 C58.4 50.6 58.8 51.7 58.4 52.9 L56.8 58.7 C56.1 61.1 54.4 62.2 52 62.2 H46.2 C43.2 62.2 41.4 60.6 40.8 57.8 L39.4 52.2 C39.2 51.2 39.3 50.6 39.4 50.6 Z" fill="url(#h5-lens)"></path><path d="M80.6 50.6 H62.8 C61.6 50.6 61.2 51.7 61.6 52.9 L63.2 58.7 C63.9 61.1 65.6 62.2 68 62.2 H73.8 C76.8 62.2 78.6 60.6 79.2 57.8 L80.6 52.2 C80.8 51.2 80.7 50.6 80.6 50.6 Z" fill="url(#h5-lens)"></path></g>
+<path d="M57.8 52.4 Q60 50.6 62.2 52.4" stroke="#050505" stroke-width="1.7" fill="none"></path>
+<path d="M38.8 50.8 H81.2" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"></path>
+<path d="M44.2 61.4 L50.2 51.6 L53 51.6 L47 61.4 Z M64.4 61.4 L70.4 51.6 L72.4 51.6 L66.4 61.4 Z" fill="#FFF" opacity=".22"></path>
+<circle cx="54.6" cy="53.4" r=".8" fill="#FFF" opacity=".7"></circle><circle cx="75" cy="53.4" r=".8" fill="#FFF" opacity=".7"></circle>
+</svg>
+
+<!-- eyes -->
+<svg data-name="eyes" width="180" height="195" viewBox="0 0 120 130">
+<ellipse cx="46" cy="56" rx="8" ry="9" fill="url(#h5-eye)" stroke="#2A2522" stroke-width="1.1"></ellipse><ellipse cx="74" cy="56" rx="8" ry="9" fill="url(#h5-eye)" stroke="#2A2522" stroke-width="1.1"></ellipse>
+<circle cx="47.6" cy="56.6" r="4.8" fill="url(#h5-iris)"></circle><circle cx="75.6" cy="56.6" r="4.8" fill="url(#h5-iris)"></circle>
+<circle cx="48" cy="57" r="2.4" fill="#0A0503"></circle><circle cx="76" cy="57" r="2.4" fill="#0A0503"></circle>
+<circle cx="46.2" cy="54.6" r="1.6" fill="#FFF"></circle><circle cx="74.2" cy="54.6" r="1.6" fill="#FFF"></circle>
+</svg>
+
+<!-- mouth_smile -->
+<svg data-name="mouth_smile" width="180" height="195" viewBox="0 0 120 130">
+<path d="M51 81.6 Q58 85.6 68 80" stroke="#2A2624" stroke-width="2" fill="none" stroke-linecap="round"></path><path d="M68.2 80 q1.7 -.2 2.3 -1.5" stroke="#2A2624" stroke-width="1.2" fill="none" stroke-linecap="round"></path>
+</svg>
+
+<!-- mouth_open -->
+<svg data-name="mouth_open" width="180" height="195" viewBox="0 0 120 130">
+<path d="M49 79 Q60 95 71 79 Q60 83.6 49 79 Z" fill="#3B1414" stroke="#1E0A0A" stroke-width="1.2" stroke-linejoin="round"></path><path d="M51 80 Q60 83.4 69 80 L68.2 81.8 Q60 84.8 51.8 81.8 Z" fill="#FFF"></path><ellipse cx="60" cy="88.4" rx="5" ry="2.4" fill="#E0565E"></ellipse>
+</svg>
+
+<!-- mouth_spit -->
+<svg data-name="mouth_spit" width="180" height="195" viewBox="0 0 120 130">
+<circle cx="72.6" cy="78" r="4.4" fill="#FFF" opacity=".14"></circle><ellipse cx="67.4" cy="81.2" rx="2.6" ry="2.2" fill="#2A1212" stroke="#1E0A0A" stroke-width=".8"></ellipse>
+</svg>
+
+<!-- hand -->
+<svg data-name="hand" width="30" height="36" viewBox="-10 -15 20 24">
+<g fill="url(#h5-glove)" stroke="#6E5C3B" stroke-width=".9"><rect x="-6.4" y="-11.4" width="3.2" height="9" rx="1.6" transform="rotate(-14 -4.8 -3)"></rect><rect x="-2.9" y="-13.2" width="3.2" height="10" rx="1.6"></rect><rect x=".6" y="-12.8" width="3.2" height="9.6" rx="1.6" transform="rotate(8 2.2 -3)"></rect><rect x="3.6" y="-10.6" width="3" height="8" rx="1.5" transform="rotate(22 5 -3)"></rect><rect x="5.6" y="-3.6" width="3.2" height="6.6" rx="1.6" transform="rotate(48 7 -.4)"></rect><ellipse cx="0" cy="-1.2" rx="6.4" ry="5.6"></ellipse></g><path d="M-2.6 -3.4 v3 M.8 -3.6 v3" stroke="#A8925F" stroke-width=".7" stroke-linecap="round"></path><rect x="-5.8" y="3.6" width="11.6" height="3.8" rx="1.8" fill="#EFE5CC" stroke="#6E5C3B" stroke-width=".9"></rect>
+</svg>
+
+<!-- fist -->
+<svg data-name="fist" width="24" height="27" viewBox="-8 -8 16 18">
+<circle cx="0" cy="0" r="5.8" fill="url(#h5-glove)" stroke="#6E5C3B" stroke-width=".9"></circle><path d="M-3.4 -1.4 q1.2 -1.4 2.4 0 q1.2 -1.4 2.4 0 q1.2 -1.4 2.4 0" stroke="#A8925F" stroke-width=".7" fill="none"></path><rect x="-4.6" y="4.4" width="9.2" height="3.4" rx="1.6" fill="#EFE5CC" stroke="#6E5C3B" stroke-width=".9"></rect>
+</svg>
+
+<!-- fx_blood -->
+<svg data-name="fx_blood" width="180" height="195" viewBox="0 0 120 130">
+<path d="M31 80 C30 92 38 99 44 100 C44.5 108 46 113 48.4 113 C50.8 113 51.6 108.6 51.4 102.6 C54.4 104 57.6 104.4 60 104 C60.2 113.6 61.8 120 64.4 120 C67 120 67.8 114 67.4 103.4 C70.6 102.4 73.4 101 75.8 99.4 C76 104.4 77.2 107.6 79.4 107.6 C81.6 107.6 82.6 104 82.2 96.6 C87.4 92.4 89.6 86.6 89 80 C82 92 38 92 31 80 Z" fill="url(#h5-blood)" stroke="#4A0508" stroke-width="1.1"></path>
+<path d="M47.4 104 q-.6 3 .5 6 M63.2 108 q-.5 4 .6 8 M78.6 101 q-.4 2.4 .4 4.4" stroke="#FFF" stroke-width="1" stroke-linecap="round" fill="none" opacity=".6"></path>
+<path d="M38 92 q8 5 18 6" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" fill="none" opacity=".35"></path>
+</svg>
+
+<!-- fx_lava -->
+<svg data-name="fx_lava" width="180" height="195" viewBox="0 0 120 130">
+<path d="M30 82 C28 95 40 104 52 106 C58 107 66 107 72 105 C84 102 92 94 90 82 C80 95 40 95 30 82 Z" fill="#FF6A1A" filter="url(#h5-glow)" opacity=".8"></path>
+<path d="M30 82 C28 95 40 104 52 106 C58 107 66 107 72 105 C84 102 92 94 90 82 C80 95 40 95 30 82 Z" fill="url(#h5-lava)" stroke="#4A1A05" stroke-width="1.1"></path>
+<path d="M37 96 l6 2.4 -1.6 3.4 -6 -1.6 Z M55 101 l7 .6 -.6 3.2 -7 -.4 Z M72 98 l6 -1.4 .8 3 -6 1.6 Z" fill="#3A1205" opacity=".75"></path>
+</svg>
+
+<!-- lava_blob -->
+<svg data-name="lava_blob" width="21" height="21" viewBox="12 84 14 14">
+<path d="M14 88 c3 -4 9 -3 9.6 1.4 c.6 4.4 -4 7 -7.6 5.6 c-3.4 -1.2 -4 -4.4 -2 -7 z" fill="url(#h5-lava)" stroke="#4A1A05" stroke-width=".9"></path>
+</svg>
+
+<!-- fx_fire -->
+<svg data-name="fx_fire" width="180" height="195" viewBox="0 0 120 130">
+<use href="#h5-tongues" fill="url(#h5-fire1)" filter="url(#h5-blur)"></use>
+<use href="#h5-tongues2" fill="url(#h5-fire2)"></use>
+<use href="#h5-tongues3" fill="url(#h5-fire3)" opacity=".9"></use>
+</svg>
+
+<!-- fx_water -->
+<svg data-name="fx_water" width="180" height="195" viewBox="0 0 120 130">
+<path d="M31 82 C34 97 48 104 60 104 C72 104 86 97 89 82 C80 94 40 94 31 82 Z" fill="url(#h5-water)" stroke="#164A8C" stroke-width="1"></path>
+<path d="M41 103 C47 110 54 115 60 124 C66 115 73 110 79 103 C71 107 49 107 41 103 Z" fill="url(#h5-water)" opacity=".85"></path>
+<path d="M38 91 C50 99 70 99 82 91 M46 104 C54 108 66 108 74 104 M53 112 C57 114 63 114 67 112" stroke="#D6EEFF" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".75"></path>
+</svg>
+
+<!-- fx_cloud -->
+<svg data-name="fx_cloud" width="180" height="195" viewBox="0 0 120 130">
+<g fill="url(#h5-cloud)" stroke="#8A98A8" stroke-width=".8"><circle cx="35" cy="96" r="7.4"></circle><circle cx="84" cy="96" r="8"></circle><circle cx="46" cy="102" r="9.6"></circle><circle cx="72" cy="102" r="9.6"></circle><circle cx="59" cy="105" r="10.6"></circle></g>
+<path d="M30 94 C40 108 78 108 90 94" fill="url(#h5-cloud)"></path>
+</svg>
+
+<!-- fx_vines -->
+<svg data-name="fx_vines" width="180" height="195" viewBox="0 0 120 130">
+<path d="M50 94 C45 104 52 110 46 122 M70 94 C76 104 68 111 74 121 M60 96 C61 106 58 112 60 120" stroke="#3E7D2A" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+<g fill="url(#h5-leaf)" stroke="#1E5A22" stroke-width=".8"><use href="#h5-leafshape" transform="translate(46 108) rotate(200)"></use><use href="#h5-leafshape" transform="translate(73 106) rotate(-20)"></use><use href="#h5-leafshape" transform="translate(60 116) rotate(60) scale(.8)"></use></g>
+</svg>
+
+<!-- leaf -->
+<svg data-name="leaf" width="24" height="18" viewBox="-1 -6 16 12">
+<use href="#h5-leafshape" fill="url(#h5-leaf)" stroke="#1E5A22" stroke-width=".8"></use><path d="M0 0 L14 0" stroke="#1E5A22" stroke-width=".6" opacity=".7"></path>
+</svg>
+
+<!-- fx_soul -->
+<svg data-name="fx_soul" width="180" height="195" viewBox="0 0 120 130">
+<use href="#h5-tongues" fill="url(#h5-soul1)" filter="url(#h5-blur)"></use>
+<use href="#h5-tongues2" fill="url(#h5-soul1)" opacity=".8"></use>
+<use href="#h5-tongues3" fill="url(#h5-soul2)" opacity=".9"></use>
+</svg>
+
+<!-- fx_nebula -->
+<svg data-name="fx_nebula" width="180" height="195" viewBox="0 0 120 130">
+<ellipse cx="60" cy="98" rx="38" ry="22" fill="url(#h5-nebula)"></ellipse>
+<ellipse cx="60" cy="96" rx="44" ry="8" fill="none" stroke="#FFE9A8" stroke-width="1" opacity=".6"></ellipse>
+</svg>
+
+<!-- fx_smoke -->
+<svg data-name="fx_smoke" width="180" height="195" viewBox="0 0 120 130">
+<use href="#h5-tongues" fill="url(#h5-smoke1)" filter="url(#h5-blur)"></use>
+<use href="#h5-tongues2" fill="url(#h5-smoke1)" opacity=".85"></use>
+<use href="#h5-tongues3" fill="url(#h5-smoke2)" opacity=".7"></use>
+</svg>
+
+<!-- fx_earth -->
+<svg data-name="fx_earth" width="180" height="195" viewBox="0 0 120 130">
+<path d="M29 85 L33 93 L39 97 L44 103 L52 105 L60 111 L68 105 L76 103 L82 97 L87 93 L91 85 C80 93 40 93 29 85 Z" fill="url(#h5-earth)" stroke="#2A2118" stroke-width="1.1" stroke-linejoin="round"></path>
+<path d="M40 96 l5 3 M58 104 l3 -4 M72 99 l4 2 M50 98 l2 3" stroke="#2A2118" stroke-width=".9" stroke-linecap="round" opacity=".7"></path>
+<path d="M33 88 C44 95 76 95 87 88" stroke="#D8C6A8" stroke-width="1" fill="none" opacity=".5"></path>
+<g fill="#5E8C3A"><path d="M44 92 l1 -3 1 3 Z M47 93 l1.2 -3.6 1 3.6 Z M74 92 l1 -3 1 3 Z M77 91 l1 -2.6 1 2.6 Z"></path></g>
+</svg>
+
+<!-- rock -->
+<svg data-name="rock" width="16.5" height="13.5" viewBox="-5.5 -4.5 11 9">
+<path d="M-4.6 1 L-3.4 -2.6 L0 -3.6 L3.8 -2.2 L4.8 1.2 L2 3.4 L-2.6 3.2 Z" fill="url(#h5-earth)" stroke="#2A2118" stroke-width=".7" stroke-linejoin="round"></path><path d="M-2.4 -1.6 L1.6 -2.4" stroke="#E0D0B4" stroke-width=".6" opacity=".6"></path>
+</svg>
+
+</body>
+</html>

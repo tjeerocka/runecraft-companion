@@ -5,11 +5,11 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.Point2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import javax.swing.BorderFactory;
@@ -22,8 +22,8 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.AsyncBufferedImage;
 
 /**
- * "Runey", the cheerleader at the bottom of the side panel (pre-rendered 3D frames).
- * Headband colour per account type, a partyhat for mains.
+ * "Runey", the cheerleader at the bottom of the side panel (drawn by RuneyPainter).
+ * He floats on the element of the rune you craft. Headband colour per account type, a partyhat for mains.
  */
 class BuddyPanel extends JPanel
 {
@@ -139,6 +139,16 @@ class BuddyPanel extends JPanel
 		}
 	}
 
+	/** The rune you craft now: Runey floats on its element. */
+	void setRune(int runeId)
+	{
+		if (runeId != sprite.runeId)
+		{
+			sprite.runeId = runeId;
+			sprite.repaint();
+		}
+	}
+
 	void setAccountType(AccountType type)
 	{
 		if (type != null && type != sprite.type)
@@ -158,19 +168,23 @@ class BuddyPanel extends JPanel
 		return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
 	}
 
-	/** Runey the cheerleader: pre-rendered frames, hopping, cheering and spitting. */
+	/** Runey the cheerleader: floats on the element of your rune, waves, cheers and spits. */
 	private static class Sprite extends JComponent
 	{
 		private static final Color SPIT = new Color(175, 215, 245);
 		private static final int W = 86;
-		private static final int SHIFT = -5;   // the frame is 96 wide, Runey fits in the middle 86
 		private static final int H = 100;
-		private static final int GROUND = 95;
+		private static final double SCALE = W / RuneyPainter.WIDTH;
+		// Runey's picture stands on the bottom edge (room above for his partyhat when he jumps)
+		private static final double TOP = H - RuneyPainter.HEIGHT * SCALE;
+		private static final int GROUND = 96;
+		private static final int SPIT_TICKS = 15;
 
 		int frame;
 		int cheerUntil;
 		int spitStart = -100;
 		int spitLeftStart = -100;
+		int runeId;
 		BufferedImage partyhat;
 		AccountType type = AccountType.MAIN;
 		// visible part of the partyhat icon, measured once (not on every frame)
@@ -182,125 +196,51 @@ class BuddyPanel extends JPanel
 			setPreferredSize(new Dimension(W, H));
 		}
 
-		// idle cycle (12.5 frames per second): 10 s facing you, then 10 s turned and slowly looking around
-		private static final int FACE_TICKS = 125;
-		private static final int TURN_TICKS = 18;
-		private static final int LOOK_TICKS = 125;
-		private static final double LOOK_YAW = -22;
-
-		/** Idle yaw in degrees: 0 = facing you, negative = turned to the side. */
-		static double idleYaw(int frame)
-		{
-			int t = Math.floorMod(frame, FACE_TICKS + LOOK_TICKS);
-			if (t < FACE_TICKS)
-			{
-				return 0;
-			}
-			t -= FACE_TICKS;
-			if (t < TURN_TICKS)
-			{
-				return LOOK_YAW * ease(t / (double) TURN_TICKS);           // turn away
-			}
-			if (t >= LOOK_TICKS - TURN_TICKS)
-			{
-				return LOOK_YAW * ease((LOOK_TICKS - t) / (double) TURN_TICKS);   // turn back to you
-			}
-			// look around slowly: one slow swing left and right
-			double p = (t - TURN_TICKS) / (double) (LOOK_TICKS - 2 * TURN_TICKS);
-			return LOOK_YAW + 12 * Math.sin(2 * Math.PI * p);
-		}
-
-		private static double ease(double x)
-		{
-			return x * x * (3 - 2 * x);
-		}
-
-		/** Spit pose: lean back, snap forward, hold, back up (index 0-3), or -1 when done. */
-		private static int spitPose(int t)
-		{
-			if (t < 0 || t >= 15)
-			{
-				return -1;
-			}
-			return t < 4 ? 0 : t < 7 ? 1 : t < 11 ? 2 : 3;
-		}
-
 		@Override
 		protected void paintComponent(Graphics g)
 		{
 			Graphics2D g2 = (Graphics2D) g.create();
 			g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
-			boolean cheering = frame < cheerUntil;
 			int leftT = frame - spitLeftStart;
 			int spitT = frame - spitStart;
-			int idx;
-			double hop;
-			if (spitPose(leftT) >= 0)
+			RuneyPainter.Pose pose;
+			int t = 0;
+			if (leftT >= 0 && leftT < SPIT_TICKS)
 			{
-				idx = RuneyFrames.SPIT_LEFT + spitPose(leftT);
-				hop = 0;
+				pose = RuneyPainter.Pose.SPIT_LEFT;
+				t = leftT;
 			}
-			else if (spitPose(spitT) >= 0)
+			else if (spitT >= 0 && spitT < SPIT_TICKS)
 			{
-				idx = RuneyFrames.SPIT_RIGHT + spitPose(spitT);
-				hop = 0;
-			}
-			else if (cheering)
-			{
-				idx = RuneyFrames.CHEER + (frame / 2) % 8;
-				hop = Math.abs(Math.sin(frame / 4.0)) * 7;
+				pose = RuneyPainter.Pose.SPIT_RIGHT;
+				t = spitT;
 			}
 			else
 			{
-				idx = RuneyFrames.turnFrame(idleYaw(frame));
-				hop = Math.abs(Math.sin(frame / 9.0)) * 1.5;
-			}
-
-			// shadow (smaller when higher)
-			float cx = W / 2f;
-			float sw = (float) (52 - hop * 2.5);
-			g2.setColor(new Color(0, 0, 0, 80));
-			g2.fill(new Ellipse2D.Float(cx - sw / 2, GROUND - 3, sw, 6));
-
-			int top = (int) Math.round(GROUND - 91 - hop);   // feet are at y=91 in the frame
-			BufferedImage[] frames = RuneyFrames.get(type);
-			if (frames != null)
-			{
-				g2.drawImage(frames[idx], SHIFT, top, null);
-			}
-			else
-			{
-				g2.setColor(new Color(150, 150, 155));
-				g2.fill(new Ellipse2D.Float(cx - 22, top + 30, 44, 44));
+				pose = frame < cheerUntil ? RuneyPainter.Pose.CHEER : RuneyPainter.Pose.IDLE;
 			}
 
 			// mains wear a real partyhat on top of the headband
-			if (type == AccountType.MAIN)
+			BufferedImage hat = type == AccountType.MAIN ? partyhat : null;
+			if (hat != null && (hatMeasured != hat || hatBounds == null))
 			{
-				Point h = RuneyFrames.head(idx);
-				if (partyhat != null && (hatMeasured != partyhat || hatBounds == null))
-				{
-					hatBounds = opaqueBounds(partyhat);   // null until the icon has loaded
-					hatMeasured = partyhat;
-				}
-				drawItemHat(g2, h.x + SHIFT + 2, top + h.y + 5, partyhat, hatBounds, 30f, -10);
+				hatBounds = opaqueBounds(hat);   // null until the icon has loaded
+				hatMeasured = hat;
 			}
-
-			Point nose = RuneyFrames.nose(idx);
-			float nx = nose.x + SHIFT;
-			float ny = top + nose.y + 6;
+			Point2D mouth = RuneyPainter.paint(g2, 0, TOP, SCALE, type, runeId, pose, frame, t, hat, hatBounds);
+			float mx = (float) mouth.getX();
+			float my = (float) mouth.getY();
 
 			// spit across: a big drop flies out to the left, out of the panel (towards the game)
 			if (leftT >= 5 && leftT < 13)
 			{
-				float t = (leftT - 5) / 7f;
-				float sx = nx + (-14 - nx) * t;
-				float sy = ny - 26 * (float) Math.sin(Math.PI * t * 0.8f);
-				g2.setColor(new Color(SPIT.getRed(), SPIT.getGreen(), SPIT.getBlue(), 230));
+				float p = (leftT - 5) / 7f;
+				float sx = mx + (-14 - mx) * p;
+				float sy = my - 26 * (float) Math.sin(Math.PI * p * 0.8f);
+				g2.setColor(alpha(SPIT, 230));
 				g2.fill(new Ellipse2D.Float(sx - 7, sy - 6, 14, 12));
-				g2.setColor(new Color(SPIT.getRed(), SPIT.getGreen(), SPIT.getBlue(), 140));
+				g2.setColor(alpha(SPIT, 140));
 				g2.fill(new Ellipse2D.Float(sx + 8, sy - 2, 6, 6));
 			}
 
@@ -308,19 +248,19 @@ class BuddyPanel extends JPanel
 			float endX = W - 6;
 			if (spitT >= 5 && spitT < 21)
 			{
-				float t = (spitT - 5) / 15f;
-				float sx = nx + (endX - nx) * t;
-				float sy = ny + (GROUND - 2 - ny) * t - 16 * (float) Math.sin(Math.PI * t);
-				g2.setColor(new Color(SPIT.getRed(), SPIT.getGreen(), SPIT.getBlue(), 230));
+				float p = (spitT - 5) / 15f;
+				float sx = mx + (endX - mx) * p;
+				float sy = my + (GROUND - 2 - my) * p - 16 * (float) Math.sin(Math.PI * p);
+				g2.setColor(alpha(SPIT, 230));
 				g2.fill(new Ellipse2D.Float(sx - 4, sy - 4, 8, 8));
-				g2.setColor(new Color(SPIT.getRed(), SPIT.getGreen(), SPIT.getBlue(), 140));
+				g2.setColor(alpha(SPIT, 140));
 				g2.fill(new Ellipse2D.Float(sx - 9, sy - 1, 4, 4));
 				g2.fill(new Ellipse2D.Float(sx - 13, sy + 1, 3, 3));
 			}
 			else if (spitT >= 21 && spitT < 33)
 			{
 				float fade = 1f - (spitT - 21) / 12f;
-				g2.setColor(new Color(SPIT.getRed(), SPIT.getGreen(), SPIT.getBlue(), Math.round(200 * fade)));
+				g2.setColor(alpha(SPIT, Math.round(200 * fade)));
 				float y = GROUND - 1;
 				g2.fill(new Ellipse2D.Float(endX - 8, y - 2, 16, 4));
 				g2.fill(new Ellipse2D.Float(endX - 9, y - 4, 3, 3));
@@ -331,26 +271,9 @@ class BuddyPanel extends JPanel
 			g2.dispose();
 		}
 
-		/**
-		 * Draw an item icon (partyhat) with the bottom-centre of its visible pixels at (baseX, baseY).
-		 */
-		private static void drawItemHat(Graphics2D g2, float baseX, float baseY, BufferedImage img, Rectangle b, float width, double tiltDeg)
+		private static Color alpha(Color c, int a)
 		{
-			if (img == null || b == null)
-			{
-				return;
-			}
-			float scale = width / b.width;
-			int w = Math.round(img.getWidth() * scale);
-			int h = Math.round(img.getHeight() * scale);
-			float ax = (b.x + b.width / 2f) * scale;
-			float ay = (b.y + b.height) * scale;
-
-			Graphics2D gh = (Graphics2D) g2.create();
-			gh.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-			gh.rotate(Math.toRadians(tiltDeg), baseX, baseY);
-			gh.drawImage(img, Math.round(baseX - ax), Math.round(baseY - ay), w, h, null);
-			gh.dispose();
+			return new Color(c.getRed(), c.getGreen(), c.getBlue(), a);
 		}
 
 		/** Bounds of the visible pixels, or null if empty. */

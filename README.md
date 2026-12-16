@@ -36,7 +36,10 @@ Every layout shows the game's own rune icons (by item ID) and has the same butto
 - **History**: today, best day, all time, per rune type (dropdown and table)
 - **Runes crafted**: every rune type with count and per hour
 - **Reset ▾** menu and **Clear goal** (resets never touch goals or history)
-- **Runey**, the hype buddy (headband in your account type's colour)
+- **Runey**, the hype buddy: he floats on the rune you craft (blood drips, lava blobs, fire, water, a cloud for
+  air, rocks for earth, vines for nature, soul and smoke flames, stars for cosmic and astral, a glow in the rune's
+  colour for the others and at ZMI). He waves, pushes his shades up and cheers on news, and spits now and then.
+  Headband in your account type's colour, a partyhat for mains.
 
 Sections can be folded (Classic, and History in Overview); the plugin remembers which.
 
@@ -115,6 +118,10 @@ The plugin class only connects game events to the parts: `CraftCounter` (countin
 The side panel (`CompanionPanel`) shows one `PanelView` per layout (`OverviewView`, `TabsView`, `CompactView`,
 `BigNumbersView`, `GaugesView`, `GameView`, `ClassicView`). They share small parts in `Ui`, `RuneList`,
 `HistoryTable`, `TripChoice` and `HistoryChoice`, and only call the plugin through `PanelActions`.
+Runey is drawn by `RuneyPainter` (side panel and the spit overlay) from the pictures in `runey/`
+(`RuneyArt`; `RuneyEffect` picks what he floats on). The pictures come from `art/runey/runey-layers.html`:
+change the drawing there, then run `node art/runey/render.js` (needs Playwright) to make the PNGs again.
 
 Tests: `LogicTest`, `CraftCounterTest`, `StressTest` (long sessions, random events, save file under load) and
-`PanelViewTest` (every layout with every kind of numbers, the saved layout names, the dropdowns and tabs).
+`PanelViewTest` (every layout with every kind of numbers, the saved layout names, the dropdowns and tabs) and
+`RuneyTest` (every pose and effect draws, the effect per rune, the headband colours).

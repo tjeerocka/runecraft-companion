@@ -36,6 +36,8 @@ public final class PanelData
 	public int mainPerHour;
 	public int mainCount;
 	public int mainToday;
+	// Runey floats on this rune's element: the rune you crafted last (0 at ZMI: a glow)
+	public int runeyRuneId;
 
 	// Goal progress bars (0..1)
 	public double levelProgress;

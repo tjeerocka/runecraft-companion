@@ -951,11 +951,13 @@ public class LogicTest
 	@Test
 	public void picturesAreNextToTheCode()
 	{
-		// the icon and Runey's sprites must sit in the same package folder as the code,
+		// the icon and Runey's pictures must sit in the same package folder as the code,
 		// or the plugin cannot start (icon) and Runey is missing
 		assertNotNull(RunecraftCompanionPlugin.class.getResource("icon.png"));
-		assertNotNull(RuneyFrames.class.getResource("runey_sheet.png"));
-		assertNotNull(RuneyFrames.class.getResource("runey_mask.png"));
+		for (String name : RuneyArt.NAMES)
+		{
+			assertNotNull(name, RuneyArt.class.getResource("runey/" + name + ".png"));
+		}
 	}
 
 	@Test
