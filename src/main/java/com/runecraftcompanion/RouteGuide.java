@@ -78,10 +78,6 @@ final class RouteGuide
 	private List<TileObject> targets = Collections.emptyList();
 	private List<Object> banks = Collections.emptyList();
 
-	// route debug: what happened to your last click, and how far you moved last tick
-	private String debugLast = "-";
-	private int debugMoved;
-
 	RouteGuide(Client client, RunecraftCompanionConfig config, ItemManager itemManager, SceneTracker scene,
 		PlayerItems items, Pouches pouches, ZeahGuide zeah, CraftCounter counter)
 	{
@@ -160,7 +156,6 @@ final class RouteGuide
 		int fromY = lastY;
 		int fromPlane = lastPlane;
 		int moved = moved();             // every tick, so it always compares with the last tick
-		debugMoved = moved;
 		boolean teleported = moved > TELEPORT_TILES;
 		// past a step of the route (by where you stand; no clicks needed): it and every step before it are done
 		if (items.essence() > 0)
@@ -172,22 +167,16 @@ final class RouteGuide
 				{
 					stepsPassed.add(k);
 				}
-				int[] st = route.steps.get(i);
-				debugLast = "step " + (i + 1) + " PASSED (" + scene.objectName(st[0]) + " " + st[0] + ", moved " + moved + ")";
 			}
 		}
 		if (teleported && fairyRingClicked)
 		{
 			// only when the jump started at the ring you clicked (not another teleport later)
-			if (fairyRingAt != null && fromPlane == fairyRingAt[2]
-				&& Math.abs(fromX - fairyRingAt[0]) <= 3 && Math.abs(fromY - fairyRingAt[1]) <= 3)
+			boolean fromRing = fairyRingAt != null && fromPlane == fairyRingAt[2]
+				&& Math.abs(fromX - fairyRingAt[0]) <= 3 && Math.abs(fromY - fairyRingAt[1]) <= 3;
+			if (fromRing)
 			{
 				fairyRingUsed = true;
-				debugLast = "Fairy ring -> USED (moved " + moved + " tiles)";
-			}
-			else
-			{
-				debugLast = "Fairy ring -> not used (you teleported from somewhere else)";
 			}
 			fairyRingClicked = false;
 		}
@@ -583,7 +572,6 @@ final class RouteGuide
 			fairyRingClicked = true;
 			WorldPoint w = sceneTile(event.getParam0(), event.getParam1());
 			fairyRingAt = new int[]{w.getX(), w.getY(), w.getPlane()};
-			debugLast = "Fairy ring " + event.getId() + " (" + w.getX() + ", " + w.getY() + ") -> waiting for the teleport";
 		}
 	}
 
@@ -600,64 +588,4 @@ final class RouteGuide
 			|| a == MenuAction.GAME_OBJECT_FIFTH_OPTION;
 	}
 
-	// ---------- route debug ----------
-
-	/** Route debug: the text lines of the debug box. */
-	List<String> debugLines()
-	{
-		List<String> out = new ArrayList<>();
-		WorldPoint at = scene.myLocation();
-		out.add("You: " + (at == null ? "?" : at.getX() + ", " + at.getY() + ", " + at.getPlane()) + "   region " + regionId);
-		out.add("Helpers: " + (helpersOn ? "on" : "off (waiting for Runecraft XP)"));
-		if (zeah.isActive() && items.isKnown())
-		{
-			out.addAll(zeah.debugLines());
-			return out;
-		}
-		AltarRoute r = route;
-		out.add("Route: " + r.name);
-		out.add("Region now: " + regionId + "   altar region: " + counter.getCraftRegion());
-		out.add("Essence: " + items.essence() + "   moved: " + debugMoved + " tiles");
-		out.add("Altar: " + (r.altar < 0 ? "none" : scene.objectName(r.altar) + " " + r.altar));
-		out.add("Fairy ring: " + (r.fairyRing ? (fairyRingUsed ? "yes (used)" : "yes") : "no"));
-		out.add("Steps (" + r.steps.size() + "):");
-		for (int i = 0; i < r.steps.size(); i++)
-		{
-			int[] st = r.steps.get(i);
-			out.add("  " + (i + 1) + ". " + scene.objectName(st[0]) + " " + st[0] + " (" + st[1] + ", " + st[2] + ", " + st[3]
-				+ ") " + (stepsPassed.contains(i) ? "passed" : i == nextStep ? "NEXT" : ""));
-		}
-		out.add("Last: " + debugLast);
-		return out;
-	}
-
-	/** Route debug: the label above every object of the route that is in view. */
-	Map<TileObject, String> debugLabels()
-	{
-		Map<TileObject, String> out = new LinkedHashMap<>();
-		AltarRoute r = route;
-		for (int i = 0; i < r.steps.size(); i++)
-		{
-			int[] st = r.steps.get(i);
-			for (TileObject o : scene.all(st[0]))
-			{
-				WorldPoint w = o.getWorldLocation();
-				if (w != null && AltarRoute.same(st, new int[]{st[0], w.getX(), w.getY(), w.getPlane()}))
-				{
-					out.put(o, "Step " + (i + 1) + "/" + r.steps.size() + " - " + st[0]
-						+ (stepsPassed.contains(i) ? " - passed" : i == nextStep ? " - NEXT" : " - waiting"));
-				}
-			}
-		}
-		for (TileObject o : scene.all(r.altar))
-		{
-			out.put(o, "Altar - " + r.altar);
-		}
-		for (TileObject o : scene.fairyRings())
-		{
-			out.putIfAbsent(o, "Fairy ring - " + o.getId());
-		}
-		out.keySet().removeIf(o -> r.hidden.contains(o.getId()));
-		return out;
-	}
 }

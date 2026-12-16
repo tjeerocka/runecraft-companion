@@ -8,19 +8,16 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import javax.inject.Inject;
 import net.runelite.api.DecorativeObject;
 import net.runelite.api.GameObject;
 import net.runelite.api.GroundObject;
 import net.runelite.api.NPC;
-import net.runelite.api.Point;
 import net.runelite.api.TileObject;
 import net.runelite.api.WallObject;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
-import net.runelite.client.ui.overlay.OverlayUtil;
 
 /**
  * In the game world, the next thing to click: on your way to the altar the fairy ring, the next
@@ -72,18 +69,6 @@ class RouteOverlay extends Overlay
 					g.fill(hull);
 					g.setColor(edge);
 					g.draw(hull);
-				}
-			}
-		}
-		if (config.routeDebug())
-		{
-			// route debug: step number, object ID and passed / next above every route object
-			for (Map.Entry<TileObject, String> e : route.debugLabels().entrySet())
-			{
-				Point p = e.getKey().getCanvasTextLocation(g, e.getValue(), 150);
-				if (p != null)
-				{
-					OverlayUtil.renderTextLocation(g, p, e.getValue(), Color.YELLOW);
 				}
 			}
 		}

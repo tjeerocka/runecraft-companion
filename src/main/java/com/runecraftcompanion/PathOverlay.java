@@ -25,7 +25,6 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 class PathOverlay extends Overlay
 {
 	private static final Color LINE = RouteOverlay.ROUTE;
-	private static final Color TRAIL = new Color(255, 215, 0);
 
 	private final Client client;
 	private final RunecraftCompanionPlugin plugin;
@@ -55,11 +54,6 @@ class PathOverlay extends Overlay
 			return null;
 		}
 		WorldPoint at = me.getWorldLocation();
-
-		if (config.recordPath())
-		{
-			drawLine(g, plugin.recordedWalk(), TRAIL, null);
-		}
 
 		WorldPoint target = plugin.getRoute().nextTarget();
 		if (target == null || target.getPlane() != at.getPlane())

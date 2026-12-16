@@ -1,7 +1,5 @@
 package com.runecraftcompanion;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -400,30 +398,4 @@ final class ZeahGuide
 		return RUNESTONE;
 	}
 
-	/** Route debug: the Zeah state. */
-	List<String> debugLines()
-	{
-		if (!items.isKnown())
-		{
-			return Collections.emptyList();
-		}
-		List<String> out = new ArrayList<>();
-		out.add("Zeah: next " + (next == CHISEL ? "chisel (slot " + (items.blockNextToChisel() + 1) + ")"
-			: next < 0 ? "nothing" : scene.objectName(next) + " " + next));
-		out.add("dense " + items.count(RuneIds.DENSE_ESSENCE_BLOCK) + "  dark " + items.count(RuneIds.DARK_ESSENCE_BLOCK)
-			+ "  frags " + items.count(RuneIds.DARK_ESSENCE_FRAGMENTS) + "  full " + items.isFull() + "  go " + go);
-		out.add("fragments full " + capped + "  bound here " + bound);
-		out.add("near: runestone " + atRunestones() + "  dark altar " + scene.near(DARK_ALTAR, NEAR_DARK_ALTAR)
-			+ "  blood altar " + scene.near(BLOOD_ALTAR, NEAR_BLOOD_ALTAR));
-		List<TileObject> chippable = scene.chippableRunestones();
-		for (GameObject rs : scene.runestones())
-		{
-			WorldPoint w = rs.getWorldLocation();
-			out.add("runestone " + rs.getId() + " (" + (w == null ? "?" : w.getX() + ", " + w.getY()) + ") "
-				+ (chippable.contains(rs) ? "can chip" : "depleted") + ", " + scene.distanceTo(rs) + " tiles");
-		}
-		out.add("from blood altar " + fromBlood + "  used " + used + "  runestones " + scene.runestones().size()
-			+ "  agility " + agility());
-		return out;
-	}
 }

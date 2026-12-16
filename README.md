@@ -80,13 +80,6 @@ without Runecraft XP). The overlay box only shows after Runecraft XP at an altar
 The plugin never hides or swaps menu options (RuneLite / Jagex rules). Want Empty as the pouch
 left-click? Set it yourself with RuneLite's Menu Entry Swapper (shift + right-click the pouch).
 
-## Developer (folded settings group)
-
-- **Route debug**: a box with your position, the route or Zeah state and what happened last, labels above
-  the route objects and the object ID + spot in the right-click menu.
-- **Record path**: record a walk (pick what you record in "Recording"); the file goes to
-  `.runelite/plugin-data/runecraft-companion/paths`, its corners can be built in so the line follows the real way.
-
 ## How counting works
 
 Runes count when they land in your inventory on a tick where you also got Runecraft XP,
@@ -116,14 +109,13 @@ Needs Java 11 or newer. Open the folder in IntelliJ IDEA and run the **Runecraft
 
 The plugin class only connects game events to the parts: `CraftCounter` (counting, trips, history),
 `PlayerItems` (inventory and gear), `Pouches`, `SceneTracker` (objects around you), `ZeahGuide`,
-`RouteGuide` (teleports, highlights, line, arrow), `RepairDialog`, `PathRecorder`, `PanelDataBuilder`,
+`RouteGuide` (teleports, highlights, line, arrow), `RepairDialog`, `PanelDataBuilder`,
 `Warnings` and `SidebarButton`. Overlays only draw what was worked out once per game tick.
 The side panel (`CompanionPanel`) shows one `PanelView` per layout (`OverviewView`, `TabsView`, `CompactView`,
 `BigNumbersView`, `GaugesView`, `GameView`, `ClassicView`). They share small parts in `Ui`, `RuneList`,
 `HistoryTable`, `TripChoice` and `HistoryChoice`, and only call the plugin through `PanelActions`.
 Runey is drawn by `RuneyPainter` (side panel and the spit overlay) from the pictures in `runey/`
-(`RuneyArt`; `RuneyEffect` picks what he floats on). The pictures come from `art/runey/runey-layers.html`:
-change the drawing there, then run `node art/runey/render.js` (needs Playwright) to make the PNGs again.
+(`RuneyArt`; `RuneyEffect` picks what he floats on).
 
 Tests: `LogicTest`, `CraftCounterTest`, `StressTest` (long sessions, random events, save file under load) and
 `PanelViewTest` (every layout with every kind of numbers, the saved layout names, the dropdowns and tabs) and

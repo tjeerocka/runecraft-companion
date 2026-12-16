@@ -18,8 +18,6 @@ import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
 import net.runelite.api.GroundObject;
 import net.runelite.api.ItemContainer;
-import net.runelite.api.MenuAction;
-import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
 import net.runelite.api.Scene;
 import net.runelite.api.Skill;
@@ -38,7 +36,6 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.GroundObjectDespawned;
 import net.runelite.api.events.GroundObjectSpawned;
 import net.runelite.api.events.ItemContainerChanged;
-import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.NpcSpawned;
@@ -121,9 +118,6 @@ public class RunecraftCompanionPlugin extends Plugin
 	private RouteOverlay routeOverlay;
 
 	@Inject
-	private RouteDebugOverlay routeDebugOverlay;
-
-	@Inject
 	private PathOverlay pathOverlay;
 
 	@Inject
@@ -157,7 +151,6 @@ public class RunecraftCompanionPlugin extends Plugin
 	private ZeahGuide zeah;
 	private RouteGuide route;
 	private RepairDialog repair;
-	private PathRecorder recorder;
 	private PanelDataBuilder panelData;
 	private final CraftCounter.Gear gear = new CraftCounter.Gear();
 
@@ -204,7 +197,6 @@ public class RunecraftCompanionPlugin extends Plugin
 		zeah = new ZeahGuide(client, scene, items);
 		route = new RouteGuide(client, config, itemManager, scene, items, pouches, zeah, counter);
 		repair = new RepairDialog(client);
-		recorder = new PathRecorder();
 		panelData = new PanelDataBuilder(client, config, itemManager);
 		lastData = new PanelData();
 		loadedAccount = -1;
@@ -240,7 +232,6 @@ public class RunecraftCompanionPlugin extends Plugin
 			overlayManager.remove(o);
 		}
 		route.clearOurHintArrow();
-		recorder.save(config.recordPiece(), dataDir, executor, warnings);
 		panel.stop();
 		sidebar.remove();
 		// a restart loads the account again from its file (it was saved just now)
@@ -258,7 +249,6 @@ public class RunecraftCompanionPlugin extends Plugin
 		list.add(energyOverlay);
 		list.add(teleportOverlay);
 		list.add(routeOverlay);
-		list.add(routeDebugOverlay);
 		list.add(pathOverlay);
 		list.add(bankEssenceOverlay);
 		return list;
@@ -595,7 +585,6 @@ public class RunecraftCompanionPlugin extends Plugin
 		pouches.onTick(config.warnPouch(), warnings);
 		zeah.onTick();
 		route.onTick(helpers.isOn(now));
-		recorder.onTick(config.recordPath(), scene.myLocation(), config.recordPiece(), dataDir, executor, warnings);
 		repair.onTick(config.warnPouch() && pouches.anyNeedsRepair());
 
 		// fresh numbers every tick (0.6 s), so the timers never skip a second
@@ -646,20 +635,6 @@ public class RunecraftCompanionPlugin extends Plugin
 	public void onMenuOptionClicked(MenuOptionClicked event)
 	{
 		route.onMenuOptionClicked(event);
-	}
-
-	/** Route debug: the object ID and spot in the right-click menu ("Examine Cave (ID 43762, x, y, plane)"). */
-	@Subscribe
-	public void onMenuEntryAdded(MenuEntryAdded event)
-	{
-		// only text is added: menu options are never hidden or swapped (RuneLite / Jagex rules)
-		MenuEntry e = event.getMenuEntry();
-		if (config.routeDebug() && e.getType() == MenuAction.EXAMINE_OBJECT)
-		{
-			WorldPoint w = route.sceneTile(e.getParam0(), e.getParam1());
-			e.setTarget(e.getTarget() + " <col=ffff00>(ID " + e.getIdentifier() + ", "
-				+ w.getX() + ", " + w.getY() + ", " + w.getPlane() + ")");
-		}
 	}
 
 	/** Every frame: colour what to click while you talk to the Dark Mage with a worn pouch. */
@@ -841,11 +816,6 @@ public class RunecraftCompanionPlugin extends Plugin
 	PanelData getLastData()
 	{
 		return lastData;
-	}
-
-	List<int[]> recordedWalk()
-	{
-		return recorder.walk();
 	}
 
 	/** Game tick counter (the overlay uses it to work out its lines once per tick). */

@@ -169,12 +169,6 @@ final class SceneTracker
 		return out;
 	}
 
-	/** Every kept object with this ID, on any floor (for Route debug). */
-	List<TileObject> all(int id)
-	{
-		return byId.getOrDefault(id, Collections.emptyList());
-	}
-
 	/** The Zeah runestones you can chip now (they switch between "can chip" and depleted). */
 	List<TileObject> chippableRunestones()
 	{
