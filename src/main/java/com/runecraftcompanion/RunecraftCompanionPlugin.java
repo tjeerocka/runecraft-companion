@@ -109,7 +109,7 @@ public class RunecraftCompanionPlugin extends Plugin
 	private PouchOverlay pouchOverlay;
 
 	@Inject
-	private RepairSpellOverlay repairSpellOverlay;
+	private SpellOverlay spellOverlay;
 
 	@Inject
 	private EnergyOverlay energyOverlay;
@@ -254,7 +254,7 @@ public class RunecraftCompanionPlugin extends Plugin
 		list.add(overlay);
 		list.add(spitOverlay);
 		list.add(pouchOverlay);
-		list.add(repairSpellOverlay);
+		list.add(spellOverlay);
 		list.add(energyOverlay);
 		list.add(teleportOverlay);
 		list.add(routeOverlay);

@@ -253,6 +253,18 @@ final class RouteGuide
 		return wanted.matches(name) ? RouteOverlay.ROUTE : null;
 	}
 
+	/** The teleport spell to light up in the spellbook now (house, Varrock, ...), or 0. */
+	int teleportSpell()
+	{
+		Teleport t = teleportNow;
+		if (!helpersOn || t == null)
+		{
+			return 0;
+		}
+		TeleportItem wanted = t == Teleport.BANK ? config.bankTeleport() : config.altarTeleport();
+		return wanted == null ? 0 : wanted.spell();
+	}
+
 	// ---------- what to highlight ----------
 
 	/**

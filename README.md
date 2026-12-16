@@ -63,7 +63,10 @@ without Runecraft XP). The overlay box only shows after Runecraft XP at an altar
 
 - **Teleports**: the bank teleport (when you are done at the altar) and the altar teleport (when you are
   full) light up in your inventory / equipment. A teleport counts as used when you land where it takes you,
-  so a misclicked other teleport keeps the highlight.
+  so a misclicked other teleport keeps the highlight. Items: jewellery, capes (all max capes), the Burning amulet and
+  more. Tablets with a spell (house, Varrock, Lumbridge, Falador, Camelot, Ardougne, West Ardougne, Kourend Castle,
+  Civitas illa Fortis, Arceuus Library, Mind Altar, Ourania, Moonclan / Lunar Isle) also light up the spell in
+  your spellbook.
 - **Routes**, built in, the next thing to click lights up (outline, the game's yellow arrow and a line
   along recorded paths):
   - **Blood - Mory**: fairy ring, the caves (the 93 or 74 Agility shortcuts, or the long way) and the ruins.

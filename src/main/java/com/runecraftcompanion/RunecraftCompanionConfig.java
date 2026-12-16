@@ -314,7 +314,7 @@ public interface RunecraftCompanionConfig extends Config
 	@ConfigItem(
 		keyName = "bankTeleport",
 		name = "Bank teleport",
-		description = "The item you teleport to the bank with",
+		description = "What you teleport to the bank with (item, or tablet / spell: the spell lights up too)",
 		section = teleportSection,
 		position = 42
 	)
@@ -326,7 +326,7 @@ public interface RunecraftCompanionConfig extends Config
 	@ConfigItem(
 		keyName = "altarTeleport",
 		name = "Altar teleport",
-		description = "The item you teleport to the altar with",
+		description = "What you teleport to the altar with (item, or tablet / spell: the spell lights up too)",
 		section = teleportSection,
 		position = 43
 	)

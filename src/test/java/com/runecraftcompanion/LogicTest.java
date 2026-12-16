@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import java.util.List;
+import net.runelite.api.gameval.InterfaceID;
 import org.junit.Test;
 
 public class LogicTest
@@ -660,6 +661,27 @@ public class LogicTest
 		assertTrue(TeleportItem.RING_OF_DUELING.matches("Ring of dueling(8)"));
 		assertFalse(TeleportItem.QUEST_CAPE.matches("Quest point hood"));
 		assertFalse(TeleportItem.NONE.matches("Sailors' amulet"));
+		// the game calls it "Construct. cape"
+		assertTrue(TeleportItem.CONSTRUCTION_CAPE.matches("Construct. cape(t)"));
+		// every max cape variant has the max cape's teleports
+		assertTrue(TeleportItem.MAX_CAPE.matches("Max cape"));
+		assertTrue(TeleportItem.MAX_CAPE.matches("Infernal max cape"));
+		assertTrue(TeleportItem.ARDOUGNE_CLOAK.matches("Ardougne max cape"));
+		assertTrue(TeleportItem.HOUSE.matches("Teleport to house"));
+		assertTrue(TeleportItem.MOONCLAN.matches("Lunar isle teleport"));
+		assertTrue(TeleportItem.BURNING_AMULET.matches("Burning amulet(5)"));
+		assertFalse(TeleportItem.ARDOUGNE.matches("West ardougne teleport"));
+	}
+
+	@Test
+	public void teleportSpellsLightUpInTheSpellbook()
+	{
+		assertEquals(InterfaceID.MagicSpellbook.TELEPORT_TO_YOUR_HOUSE, TeleportItem.HOUSE.spell());
+		assertEquals(InterfaceID.MagicSpellbook.OURANIA_TELEPORT, TeleportItem.OURANIA.spell());
+		assertEquals(0, TeleportItem.RING_OF_DUELING.spell());
+		// settings save the enum names: the old ones must stay
+		assertEquals(TeleportItem.CONSTRUCTION_CAPE, TeleportItem.valueOf("CONSTRUCTION_CAPE"));
+		assertEquals(TeleportItem.SKILLS_NECKLACE, TeleportItem.valueOf("SKILLS_NECKLACE"));
 	}
 
 	@Test
